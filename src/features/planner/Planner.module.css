@@ -282,7 +282,9 @@
   flex: 1;
   min-width: 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  gap: 2px var(--space-1);
   min-height: 28px;
   padding: var(--space-1) var(--space-1) var(--space-1) 2px;
   border: 0;
@@ -297,6 +299,11 @@
 
 .itemText {
   min-width: 0;
+}
+
+/* The milestone chip follows the title, or wraps under it in a narrow column. */
+.itemChip {
+  max-width: 100%;
 }
 
 /* In the week strip long titles stop after three lines; the full title is in the tooltip and the editor. */
@@ -602,6 +609,21 @@
 
 .plannedHint {
   font-size: var(--text-xs);
+}
+
+/* --- task suggestions (TaskField) --- */
+
+.taskTitle {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.taskPlanned {
+  flex-shrink: 0;
+  margin-left: auto;
+  color: var(--color-text-faint);
+  font-size: var(--text-xs);
+  white-space: nowrap;
 }
 
 /* --- dialogs --- */

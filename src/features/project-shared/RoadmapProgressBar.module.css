@@ -22,3 +22,9 @@
   border-radius: inherit;
   background: var(--color-success);
 }
+
+.label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

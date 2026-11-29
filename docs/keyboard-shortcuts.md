@@ -12,3 +12,8 @@
 | Editor | `Mod+Alt+1` / `2` / `3` / `0` | heading 1, 2, 3 / plain text |
 | Editor | `Mod+Z` / `Mod+Shift+Z` | undo / redo |
 | Roadmap, planner | `Enter` / `Esc` | add the typed card or item / cancel |
+| Dashboard, card grip handle | `←` or `↑` / `→` or `↓` | move the card earlier / later |
+| Dashboard, card grip handle | `Home` / `End` | move the card to the start / end |
+| Dashboard, card grip handle | `Enter` / `Esc` | open / close the move options |
+| Planner, task suggestions | `↓` / `↑` | open the suggestions, then move through them |
+| Planner, task suggestions | `Enter` / `Esc` | pick the highlighted card / close the suggestions |

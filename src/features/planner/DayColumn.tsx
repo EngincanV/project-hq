@@ -7,6 +7,7 @@ import { ItemList, type ItemControls } from './ItemList';
 import { dayItems, type PlanItem } from './model';
 import { plannerMessages } from './messages';
 import { QuickAdd } from './QuickAdd';
+import type { TaskSource } from './tasks';
 import type { Calendar } from './useCalendar';
 import type { DropHandlers } from './useDragDrop';
 import styles from './Planner.module.css';
@@ -22,6 +23,8 @@ interface DayColumnProps {
   isToday: boolean;
   isSelected: boolean;
   projects: readonly Project[];
+  /** Suggestions for quick add. */
+  tasks?: TaskSource;
   controls: ItemControls;
   drop: DropHandlers;
   /** Drop indicator position (see ItemList), undefined when this day is not the drop target. */
@@ -70,7 +73,7 @@ export function DayColumn(props: DayColumnProps) {
           </button>
         )}
       </div>
-      <QuickAdd dayLabel={label} projects={props.projects} onAdd={props.onAdd} />
+      <QuickAdd dayLabel={label} projects={props.projects} tasks={props.tasks} onAdd={props.onAdd} />
     </section>
   );
 }

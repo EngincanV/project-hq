@@ -88,7 +88,8 @@ describe('PlannerPage week view', () => {
   it('quick add writes the Markdown, keeps focus, takes a project and clears on Esc', async () => {
     const { storage, user } = renderPlanner();
     const tuesday = await day(TUE);
-    const input = within(tuesday).getByRole('textbox', { name: `Add an item to ${TUE}` });
+    // The title field is a combobox now (it suggests open roadmap cards); free text works as before.
+    const input = within(tuesday).getByRole('combobox', { name: `Add an item to ${TUE}` });
 
     await user.type(input, 'Write docs{Enter}');
     await waitFor(async () => expect(await read(storage)).toBe('# 2026-11\n\n## 2026-11-24\n- [ ] Write docs\n'));
@@ -195,6 +196,22 @@ describe('PlannerPage backlog', () => {
   });
 });
 
+describe('PlannerPage backlog with milestones', () => {
+  it('shows and plans roadmap cards without their milestone tag', async () => {
+    const { storage, user } = renderPlanner({
+      'projects/dl/project.json': project('Ledgerbird', { milestones: [{ id: 'v1.0', name: 'v1.0' }] }),
+      'projects/dl/roadmap.md': '# Roadmap\n\n## Now\n- [ ] Landing @v1.0\n- [ ] Ask @alice\n',
+    });
+    await user.click(await screen.findByRole('button', { name: 'Backlog (4)' }));
+    const dl = await screen.findByRole('region', { name: 'Ledgerbird' });
+    expect(within(dl).getByText('Landing')).toBeInTheDocument();
+    expect(within(dl).getByText('Ask @alice')).toBeInTheDocument();
+    await user.click(within(dl).getByRole('button', { name: 'Add “Landing” to Mon, Nov 23' }));
+    await waitFor(async () => expect(await read(storage)).toBe('# 2026-11\n\n## 2026-11-23\n- [ ] Landing #dl\n'));
+    expect(await within(dl).findByText('· planned', { exact: false })).toBeInTheDocument();
+  });
+});
+
 describe('PlannerPage month view', () => {
   it('shows project chips with counts and opens a day', async () => {
     const { user } = renderPlanner({
@@ -209,5 +226,112 @@ describe('PlannerPage month view', () => {
     expect(cell).toHaveTextContent('+2'); // the two general items
     await user.click(cell);
     expect(await screen.findByRole('dialog', { name: MON })).toBeInTheDocument();
+  });
+});
+
+describe('PlannerPage task picker', () => {
+  const WITH_MILESTONES = {
+    'projects/kp/project.json': project('Pebble Quest', {
+      emoji: '🎮',
+      color: '#0ea5e9',
+      milestones: [{ id: 'v2', name: 'v2.0' }],
+    }),
+    'projects/kp/roadmap.md': '# Roadmap\n\n## Now\n- [ ] Store art @v2\n- [x] Shipped @v2\n- [ ] Icons\n',
+  };
+
+  it('quick add offers the open cards of every active project, grouped, and picking adds title + project', async () => {
+    const { storage, user } = renderPlanner(WITH_MILESTONES);
+    const input = within(await day(TUE)).getByRole('combobox', { name: `Add an item to ${TUE}` });
+    await user.click(input);
+    const list = await screen.findByRole('listbox', { name: `Add an item to ${TUE}` });
+    const kp = within(list).getByRole('group', { name: '🎮 Pebble Quest' });
+    expect(within(kp).getAllByRole('option').map((o) => o.textContent)).toEqual(['Store art Milestone: v2.0', 'Icons']);
+    expect(within(list).getByRole('group', { name: 'Ledgerbird' })).toBeInTheDocument();
+    expect(within(list).queryByRole('option', { name: /Shipped|Hidden/ })).not.toBeInTheDocument(); // done / archived
+
+    await user.click(within(list).getByRole('option', { name: 'Landing' }));
+    await waitFor(async () => expect(await read(storage)).toBe('# 2026-11\n\n## 2026-11-24\n- [ ] Landing #dl\n'));
+    expect(input).toHaveValue('');
+    expect(input).toHaveFocus();
+
+    // Keyboard: filter, ArrowDown, Enter adds the card right away.
+    await user.type(input, 'ICO{ArrowDown}{Enter}');
+    await waitFor(async () => expect(await read(storage)).toBe('# 2026-11\n\n## 2026-11-24\n- [ ] Landing #dl\n- [ ] Icons #kp\n'));
+    expect(input).toHaveValue('');
+
+    // Free text with no active option still adds the typed text.
+    await user.type(input, 'Store{Enter}');
+    await waitFor(async () =>
+      expect(await read(storage)).toBe('# 2026-11\n\n## 2026-11-24\n- [ ] Landing #dl\n- [ ] Icons #kp\n- [ ] Store\n'),
+    );
+  });
+
+  it('with a project chosen offers only its cards and marks the ones already planned', async () => {
+    const { storage, user } = renderPlanner({ ...WITH_MILESTONES, 'plan/2026-11.md': '## 2026-11-23\n- [ ] Store art #kp\n' });
+    await user.click(within(await day(TUE)).getByRole('button', { name: `Open ${TUE}` }));
+    const dialog = await screen.findByRole('dialog', { name: TUE });
+    await user.selectOptions(within(dialog).getByRole('combobox', { name: `Project of the item to add to ${TUE}` }), 'kp');
+    const input = within(dialog).getByRole('combobox', { name: `Add an item to ${TUE}` });
+    await user.click(input);
+    const list = await screen.findByRole('listbox');
+    expect(within(list).queryByRole('group')).not.toBeInTheDocument();
+    expect(within(list).getAllByRole('option').map((o) => o.textContent)).toEqual(['Store art Milestone: v2.0 · planned', 'Icons']);
+
+    // Escape closes the suggestions first; the dialog stays open.
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: TUE })).toBeInTheDocument();
+
+    await user.keyboard('{ArrowDown}{Enter}');
+    await waitFor(async () => expect(await read(storage)).toBe('## 2026-11-23\n- [ ] Store art #kp\n\n## 2026-11-24\n- [ ] Store art #kp\n'));
+  });
+
+  it('the item editor turns a "work on this project" item into one of its cards', async () => {
+    const { storage, user } = renderPlanner({ ...WITH_MILESTONES, 'plan/2026-11.md': '## 2026-11-23\n- [ ] #kp\n' });
+    await user.click(within(await day(MON)).getByRole('button', { name: 'Pebble Quest' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Edit item' });
+    const title = within(dialog).getByRole('combobox', { name: 'Title' });
+    // An empty title opens the project's cards right away.
+    await waitFor(() => expect(title).toHaveAttribute('aria-expanded', 'true'));
+    await user.click(screen.getByRole('option', { name: 'Icons' }));
+    expect(title).toHaveValue('Icons');
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    await waitFor(async () => expect(await read(storage)).toBe('## 2026-11-23\n- [ ] Icons #kp\n'));
+  });
+
+  it('the item editor sets the project when a card is picked for a general item', async () => {
+    const { storage, user } = renderPlanner({ 'plan/2026-11.md': '## 2026-11-23\n- [ ] Lan\n' });
+    await user.click(within(await day(MON)).getByRole('button', { name: 'Lan' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Edit item' });
+    const title = within(dialog).getByRole('combobox', { name: 'Title' });
+    await user.click(title);
+    await user.keyboard('{ArrowDown}{Enter}');
+    expect(title).toHaveValue('Landing');
+    expect(within(dialog).getByLabelText('Project')).toHaveValue('dl');
+    // Changing the project changes the suggestions.
+    await user.selectOptions(within(dialog).getByLabelText('Project'), 'kp');
+    await user.clear(title);
+    expect(within(screen.getByRole('listbox')).getAllByRole('option').map((o) => o.textContent)).toEqual(['Store art', 'Icons']);
+    await user.keyboard('{Escape}');
+    await user.type(title, 'Landing');
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    await waitFor(async () => expect(await read(storage)).toBe('## 2026-11-23\n- [ ] Landing #kp\n'));
+  });
+
+  it('shows the milestone of the linked roadmap card on plan items (open or done card) and in the backlog', async () => {
+    const { user } = renderPlanner({
+      ...WITH_MILESTONES,
+      'plan/2026-11.md': '## 2026-11-23\n- [ ] Store art #kp\n- [x] Shipped #kp\n- [ ] Icons #kp\n- [ ] Store art\n',
+    });
+    const monday = await day(MON);
+    expect(await within(monday).findByRole('button', { name: 'Store art Milestone: v2.0' })).toBeInTheDocument();
+    expect(within(monday).getByRole('button', { name: 'Shipped Milestone: v2.0' })).toBeInTheDocument();
+    expect(within(monday).getByRole('button', { name: 'Icons' })).toBeInTheDocument();
+    // Same title without the project: not linked.
+    expect(within(monday).getByRole('button', { name: 'Store art' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Backlog (3)' }));
+    const kp = await screen.findByRole('region', { name: 'Pebble Quest' });
+    expect(within(kp).getByTitle('Milestone: v2.0')).toHaveTextContent('v2.0');
   });
 });

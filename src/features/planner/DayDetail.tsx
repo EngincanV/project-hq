@@ -7,6 +7,7 @@ import { ItemList, type ItemControls } from './ItemList';
 import { dayItems, type PlanItem } from './model';
 import { plannerMessages } from './messages';
 import { QuickAdd } from './QuickAdd';
+import type { TaskSource } from './tasks';
 import type { Calendar } from './useCalendar';
 import styles from './Planner.module.css';
 
@@ -16,12 +17,14 @@ interface DayDetailProps {
   items: PlanItem[];
   calendar: Calendar;
   projects: readonly Project[];
+  /** Suggestions for quick add. */
+  tasks?: TaskSource;
   controls: ItemControls;
   onAdd: (title: string, project: string | null) => void;
   onClose: () => void;
 }
 
-export function DayDetail({ date, items, calendar, projects, controls, onAdd, onClose }: DayDetailProps) {
+export function DayDetail({ date, items, calendar, projects, tasks, controls, onAdd, onClose }: DayDetailProps) {
   const t = useMessages(plannerMessages);
   const label = calendar.dayLong(date);
   const indexOf = new Map(items.map((item, i) => [item.key, i]));
@@ -42,7 +45,7 @@ export function DayDetail({ date, items, calendar, projects, controls, onAdd, on
         ) : (
           <ItemList items={dayItems(items, date)} indexOf={indexOf} controls={controls} />
         )}
-        <QuickAdd dayLabel={label} projects={projects} onAdd={onAdd} showPicker />
+        <QuickAdd dayLabel={label} projects={projects} tasks={tasks} onAdd={onAdd} showPicker />
       </div>
     </Modal>
   );

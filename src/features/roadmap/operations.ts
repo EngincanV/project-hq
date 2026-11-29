@@ -1,4 +1,5 @@
 // Board operations on a RoadmapDoc. Each returns a new doc (inputs are never mutated) with fresh ids.
+import { joinMilestone, splitMilestone } from '../project-shared/milestones';
 import {
   assignIds,
   columnCards,
@@ -111,6 +112,49 @@ export function shiftCard(doc: RoadmapDoc, cardId: string, delta: -1 | 1): Roadm
   const target = index + delta;
   if (target < 0 || target >= cards.length) return doc;
   return moveCard(doc, cardId, found.col.id, target);
+}
+
+// --- milestones ------------------------------------------------------------------------------------------
+
+/**
+ * Sets (or with null, clears) the card's trailing `@<milestone>` tag. `ids` are the project's milestone ids.
+ * Clearing is refused (the doc is returned as is) when it would expose another known tag at the end of the title.
+ */
+export function setCardMilestone(
+  doc: RoadmapDoc,
+  cardId: string,
+  milestone: string | null,
+  ids: ReadonlySet<string>,
+): RoadmapDoc {
+  const found = findCard(doc, cardId);
+  const card = found?.col.blocks[found.index];
+  if (!card || card.kind !== 'card') return doc;
+  const plain = splitMilestone(card.title, ids).title;
+  if (!milestone && splitMilestone(plain, ids).milestone) return doc;
+  return mapCard(doc, cardId, (c) => ({ ...c, title: joinMilestone(plain, milestone) }));
+}
+
+/**
+ * Removes the `@<milestone>` tag from every card that has it (e.g. when the milestone is deleted). `allIds` are the
+ * project's milestone ids. A card whose title would then end with another known tag (`Port to @v2 @v1.5`) is left
+ * as it is: once the milestone is gone its tag is inert text, so the card ends up in no milestone instead of
+ * silently moving to another one.
+ */
+export function removeMilestoneTags(doc: RoadmapDoc, milestone: string, allIds: ReadonlySet<string>): RoadmapDoc {
+  const ids = new Set([milestone]);
+  const others = new Set([...allIds].filter((id) => id !== milestone));
+  let changed = false;
+  const columns = doc.columns.map((col) => ({
+    ...col,
+    blocks: col.blocks.map((b) => {
+      if (b.kind !== 'card') return b;
+      const split = splitMilestone(b.title, ids);
+      if (split.milestone !== milestone || splitMilestone(split.title, others).milestone) return b;
+      changed = true;
+      return { ...b, title: split.title };
+    }),
+  }));
+  return changed ? assignIds({ ...doc, columns }) : doc;
 }
 
 // --- columns ---------------------------------------------------------------------------------------------

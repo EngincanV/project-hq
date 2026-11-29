@@ -3,7 +3,7 @@ import type { Storage } from '../storage';
 import type { Lang } from '../i18n';
 import { dataMessages } from './messages';
 import { uniqueSlug } from './slug';
-import type { Project, ProjectMeta, ProjectType } from './types';
+import type { Milestone, Project, ProjectMeta, ProjectType } from './types';
 import { PROJECT_STATUSES, PROJECT_TYPES } from './types';
 import { useStorageQuery } from './useStorageQuery';
 
@@ -19,11 +19,52 @@ export function isProjectColor(value: unknown): value is string {
   return typeof value === 'string' && /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(value);
 }
 
+/** A milestone id: the `@<id>` tag in roadmap.md. Lower-case letters, digits, `.`, `_` and `-`. */
+export function isMilestoneId(value: unknown): value is string {
+  return typeof value === 'string' && /^[a-z0-9][a-z0-9._-]*$/.test(value);
+}
+
+/** A real calendar date written as `YYYY-MM-DD` (so `2026-02-30` is not one). */
+export function isDateString(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!m) return false;
+  const [year, month, day] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
+/**
+ * The usable entries of a `milestones` value: objects with a valid, unique id and a non-empty name. An invalid
+ * `due` / `released` is left out of its entry; unknown keys of an entry are kept. Anything else gives [].
+ */
+export function sanitizeMilestones(value: unknown): Milestone[] {
+  if (!Array.isArray(value)) return [];
+  const seen = new Set<string>();
+  const out: Milestone[] = [];
+  for (const entry of value) {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+    const { id, name, due, released, ...rest } = entry as Record<string, unknown>;
+    if (!isMilestoneId(id) || seen.has(id) || typeof name !== 'string' || !name.trim()) continue;
+    seen.add(id);
+    out.push({
+      ...rest,
+      id,
+      name,
+      ...(isDateString(due) ? { due } : {}),
+      ...(isDateString(released) ? { released } : {}),
+    });
+  }
+  return out;
+}
+
 /**
  * Parses project.json text. Returns null (never throws) when it is not a usable ProjectMeta.
  * Fields that end up in styles or as text are checked here, once: a `color` that is not a hex colour (e.g.
  * `url(https://…)`) and an `emoji` that is not a string are left out of the result. They stay in the file:
  * saveProjectMeta merges onto the stored JSON, so they round-trip unless the user sets a new value.
+ * `milestones` is reduced to its valid entries (see sanitizeMilestones). saveProjectMeta writes that cleaned list
+ * only when the milestones were really changed; otherwise the file's own entries are kept as written.
  */
 export function parseProjectMeta(text: string): ProjectMeta | null {
   let data: unknown;
@@ -35,9 +76,10 @@ export function parseProjectMeta(text: string): ProjectMeta | null {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
   const meta = data as Record<string, unknown>;
   if (typeof meta.name !== 'string' || !meta.name.trim()) return null;
-  const { color, emoji, ...rest } = meta;
+  const { color, emoji, milestones, ...rest } = meta;
   return {
     ...rest,
+    ...(milestones !== undefined ? { milestones: sanitizeMilestones(milestones) } : {}),
     ...(isProjectColor(color) ? { color } : {}),
     ...(typeof emoji === 'string' ? { emoji } : {}),
     schema: 1,
@@ -90,7 +132,27 @@ export function useProject(slug: string | undefined) {
   return { project: query.data ?? null, loading: query.loading, error: query.error };
 }
 
-/** Writes project.json. Keys of the existing file that the app does not know about are kept. */
+/** Structural equality of JSON-like values (object key order does not matter). */
+function sameJson(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  if (Array.isArray(a)) {
+    const list = b as unknown[];
+    return a.length === list.length && a.every((v, i) => sameJson(v, list[i]));
+  }
+  const ao = a as Record<string, unknown>;
+  const bo = b as Record<string, unknown>;
+  const keys = Object.keys(ao).filter((k) => ao[k] !== undefined);
+  const otherKeys = Object.keys(bo).filter((k) => bo[k] !== undefined);
+  return keys.length === otherKeys.length && keys.every((k) => sameJson(ao[k], bo[k]));
+}
+
+/**
+ * Writes project.json. Keys of the existing file that the app does not know about are kept. `milestones` is
+ * written only when the caller changed it: when `meta.milestones` equals what parseProjectMeta made of the file's
+ * entries, the file's entries are kept untouched (hand-written or invalid ones included).
+ */
 export async function saveProjectMeta(storage: Storage, slug: string, meta: ProjectMeta): Promise<void> {
   const path = projectPath(slug, 'project.json');
   const existingText = await storage.readText(path);
@@ -103,7 +165,13 @@ export async function saveProjectMeta(storage: Storage, slug: string, meta: Proj
       // unreadable file: overwrite it
     }
   }
-  const merged = { ...existing, ...meta, schema: 1 };
+  const merged: Record<string, unknown> = { ...existing, ...meta, schema: 1 };
+  const hasMilestones = Object.prototype.hasOwnProperty.call(existing, 'milestones');
+  const parsedMilestones = hasMilestones ? sanitizeMilestones(existing.milestones) : undefined;
+  if (sameJson(meta.milestones, parsedMilestones)) {
+    if (hasMilestones) merged.milestones = existing.milestones;
+    else delete merged.milestones;
+  }
   await storage.writeText(path, JSON.stringify(merged, null, 2) + '\n');
 }
 

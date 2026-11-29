@@ -43,6 +43,18 @@ Every `## ` heading is a board column; every top-level task item is a card; inde
 To mark work as done, change `- [ ]` to `- [x]`; do not delete the card. Move a card by moving its lines (with its
 indented details) under another `##` heading. Keep text outside cards as it is.
 
+A card belongs to a milestone (version) when its first line ends with ` @<id>`, where `<id>` is the `id` of one of the
+project's `milestones` in `project.json`:
+
+```md
+## Now
+- [ ] Daily challenge mode @v1.5
+```
+
+Put the tag at the very end of the first line, one per card, and only use ids that exist in `project.json` (any other
+`@word` is just text). To move a card to another milestone, change its tag; columns still mean status. Do not remove
+tags you were not asked to change.
+
 ## plan/YYYY-MM.md
 
 Every `## YYYY-MM-DD` heading is a day; a trailing `#<project-slug>` ties an item to a project.
@@ -54,6 +66,9 @@ Every `## YYYY-MM-DD` heading is a day; a trailing `#<project-slug>` ties an ite
 - [ ] Stripe checkout for the Pro plan #ledgerbird
 - [x] Reply to store reviews #pebble-quest
 ```
+
+To plan a roadmap card, use its exact title (without the `@milestone` tag) and its project's tag; that is the only link
+between the two (no ids), so keep the titles identical. Ticking a plan item does not tick the card.
 
 ## project.json
 
@@ -72,9 +87,19 @@ Every `## YYYY-MM-DD` heading is a day; a trailing `#<project-slug>` ties an ite
     "ios": { "enabled": true, "appId": "com.example.app", "status": "in-review", "version": "1.4.0" }
   },
   "ads": { "admob": { "publisherId": "pub-…", "androidAppId": "ca-app-pub-…~…", "iosAppId": "ca-app-pub-…~…" } },
-  "links": [{ "id": "play-console", "label": "Play Console", "url": "https://play.google.com/console", "group": "Stores" }]
+  "links": [{ "id": "play-console", "label": "Play Console", "url": "https://play.google.com/console", "group": "Stores" }],
+  "milestones": [                    // optional; versions that roadmap cards are tagged with (`@v1.5`)
+    { "id": "v1.4", "name": "v1.4", "released": "2026-11-12" },
+    { "id": "v1.5", "name": "v1.5", "due": "2026-12-18" }
+  ]
 }
 ```
+
+A milestone `id` is lower-case letters, digits, `.`, `_` and `-`, starting with a letter or digit, unique in the
+project, and never changes once cards use it (rename with `name`). `due` and `released` are optional `YYYY-MM-DD`
+dates; a milestone without `released` is still open. When adding a milestone, derive the id from the name (lower-case,
+spaces to `-`, dots kept: "Public beta" → `public-beta`). When deleting one, also remove its `@<id>` tag from the
+cards in roadmap.md.
 
 Store `status` is one of `not-started`, `draft`, `internal-testing`, `closed-testing`, `open-testing`, `in-review`,
 `live`, `rejected`. Keep unknown keys: the app preserves them. Write valid JSON (no comments) with 2-space indentation.

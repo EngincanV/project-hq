@@ -7,7 +7,9 @@ import {
   editCard,
   moveCard,
   moveColumn,
+  removeMilestoneTags,
   renameColumn,
+  setCardMilestone,
   shiftCard,
   toggleCard,
 } from './operations';
@@ -134,5 +136,57 @@ describe('column operations', () => {
     const text = '## A\r\n- [ ] x\r\n';
     const d = parseRoadmap(text);
     expect(out(addCard(d, d.columns[0].id, 'y'))).toBe('## A\r\n- [ ] x\r\n- [ ] y\r\n');
+  });
+});
+
+describe('milestone tags', () => {
+  const TAGGED = `# Roadmap
+
+## Now
+- [ ] Daily challenge @v1.5
+  Details stay.
+- [x] Haptics @v1.4
+- [ ] Ask @alice
+
+## Next
+- [ ] Ads @v1.5
+`;
+  const ids = new Set(['v1.4', 'v1.5']);
+  const card = (doc: RoadmapDoc, title: string) => doc.columns.flatMap(columnCards).find((c) => c.title === title)!;
+
+  it('round-trips tagged cards unchanged', () => {
+    expect(serializeRoadmap(parseRoadmap(TAGGED))).toBe(TAGGED);
+  });
+
+  it('sets, replaces and clears a card milestone', () => {
+    const doc = parseRoadmap(TAGGED);
+    const assigned = setCardMilestone(doc, card(doc, 'Ask @alice').id, 'v1.5', ids);
+    expect(serializeRoadmap(assigned)).toBe(TAGGED.replace('- [ ] Ask @alice', '- [ ] Ask @alice @v1.5'));
+    const replaced = setCardMilestone(doc, card(doc, 'Daily challenge @v1.5').id, 'v1.4', ids);
+    expect(serializeRoadmap(replaced)).toBe(TAGGED.replace('Daily challenge @v1.5', 'Daily challenge @v1.4'));
+    const cleared = setCardMilestone(doc, card(doc, 'Haptics @v1.4').id, null, ids);
+    expect(serializeRoadmap(cleared)).toBe(TAGGED.replace('Haptics @v1.4', 'Haptics'));
+  });
+
+  it('removes one milestone tag from every card', () => {
+    const doc = parseRoadmap(TAGGED);
+    expect(serializeRoadmap(removeMilestoneTags(doc, 'v1.5', ids))).toBe(
+      TAGGED.replace('Daily challenge @v1.5', 'Daily challenge').replace('Ads @v1.5', 'Ads'),
+    );
+    expect(removeMilestoneTags(doc, 'v9', ids)).toBe(doc);
+  });
+
+  it('does not clear a milestone when that would expose another known tag', () => {
+    const doc = parseRoadmap('## Now\n- [ ] Port to @v1.4 @v1.5\n');
+    const id = doc.columns.flatMap(columnCards)[0].id;
+    expect(setCardMilestone(doc, id, null, ids)).toBe(doc);
+    expect(serializeRoadmap(setCardMilestone(doc, id, 'v1.4', ids))).toBe('## Now\n- [ ] Port to @v1.4 @v1.4\n');
+  });
+
+  it('leaves a card alone when removing the tag would expose another known tag', () => {
+    const text = '## Now\n- [ ] Port to @v1.4 @v1.5\n- [ ] Plain @v1.5\n';
+    expect(serializeRoadmap(removeMilestoneTags(parseRoadmap(text), 'v1.5', ids))).toBe(
+      '## Now\n- [ ] Port to @v1.4 @v1.5\n- [ ] Plain\n',
+    );
   });
 });
