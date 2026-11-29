@@ -11,6 +11,7 @@ import { RoadmapProgressBar } from '../project-shared/RoadmapProgressBar';
 import { StoreChips } from '../project-shared/StoreChips';
 import { safeHttpUrl } from '../project-shared/url';
 import { overviewMessages } from './messages';
+import { OverviewMilestones } from './OverviewMilestones';
 import styles from './OverviewTab.module.css';
 
 const QUICK_LINKS = 4;
@@ -68,7 +69,8 @@ export function OverviewSummary({ project }: { project: Project }) {
             </Fact>
           )}
           <Fact term={t.progress}>
-            <RoadmapProgressBar slug={slug} className={styles.progress} />
+            {/* Roadmap-wide here: the milestones section below shows each milestone. */}
+            <RoadmapProgressBar slug={slug} milestones={[]} className={styles.progress} />
           </Fact>
         </dl>
       </section>
@@ -103,6 +105,8 @@ export function OverviewSummary({ project }: { project: Project }) {
           {meta.modules?.ads && <Shortcut to={`${base}/ads`} icon={<Megaphone size={16} />} label={t.openAds} />}
         </nav>
       </section>
+
+      <OverviewMilestones project={project} />
     </div>
   );
 }

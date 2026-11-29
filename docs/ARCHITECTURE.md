@@ -36,7 +36,9 @@ projects exist only as files in the content folder.
 When `HQ_ROOT` is set neither in the environment nor in `.env.local`, the local server runs in demo mode
 (`server/demo.mjs`): it copies the app's `content/` into a fresh temp folder, `git init`s it with one commit,
 shifts the demo plan so that its anchor day (`DEMO_ANCHOR`, 2026-11-23) becomes today (day sections are moved
-and regrouped into month files), and serves that copy. The temp folder is deleted on exit. Editing works;
+and regrouped into month files), moves every milestone's `due` / `released` date in the copy's `project.json` files
+by the same number of days (`shiftMilestoneDates`, which only rewrites those date strings), and serves that copy.
+The temp folder is deleted on exit. Editing works;
 `/api/health` reports `demo: true`, `canPublish: false`, `reasonCode: 'demo'`, and `POST /api/publish` refuses with
 `code: 'demo'`. The shell shows `DemoBanner` (dismissed per browser session via `sessionStorage`).
 The demo copy is prepared lazily by the Vite plugin (so `vite build` never creates one) and eagerly by `npm start`.
@@ -100,6 +102,12 @@ export interface StoreListing {
   version?: string;
 }
 export interface PanelLink { id: string; label: string; url: string; group?: string }
+export interface Milestone {
+  id: string;        // the tag used in roadmap.md (`@<id>`); /^[a-z0-9][a-z0-9._-]*$/; never changes after creation
+  name: string;      // shown in the UI, e.g. "v1.5"
+  due?: string;      // YYYY-MM-DD, optional target date
+  released?: string; // YYYY-MM-DD it was marked released; absent = still open
+}
 export interface ProjectMeta {
   schema: 1;
   name: string;
@@ -108,17 +116,22 @@ export interface ProjectMeta {
   status: ProjectStatus;
   emoji?: string;
   color?: string;                       // accent, hex
-  order?: number;
+  order?: number;                       // dashboard and sidebar position; set by reordering the dashboard cards
   modules?: { stores?: boolean; ads?: boolean };   // which optional tabs show
   repos?: { label: string; url: string }[];
   web?: { url?: string };
   stores?: { android?: StoreListing; ios?: StoreListing };
   ads?: { admob?: { publisherId?: string; androidAppId?: string; iosAppId?: string; dashboardUrl?: string } };
   links?: PanelLink[];
+  milestones?: Milestone[];
 }
 ```
 
-Unknown keys in `project.json` must survive a load → save round trip.
+Unknown keys in `project.json` must survive a load → save round trip. `parseProjectMeta` never throws on
+`milestones`: entries that are not objects or have an invalid or duplicate `id` or an empty `name` are dropped, as is
+an invalid `due` / `released` (unknown keys inside an entry are kept). `saveProjectMeta` writes the cleaned list only
+when the milestones were actually changed; any other save (links, stores, overview…) keeps the file's own
+`milestones` entries exactly as written, invalid ones included.
 
 ### roadmap.md format
 
@@ -136,6 +149,13 @@ Unknown keys in `project.json` must survive a load → save round trip.
 
 Every `## ` heading is a board column, every top-level task list item a card. Anything the parser does not
 understand (text before the first `##`, loose paragraphs inside a column) is preserved verbatim on save.
+
+A trailing `@<id>` on a card's first line (`- [ ] Daily challenge mode @v1.5`) ties the card to the milestone with
+that id in the project's `project.json`; only a known id counts, any other `@word` stays in the title (the same rule
+as the planner's `#project-slug`). Columns keep meaning status; the milestone is orthogonal. The parser keeps the tag
+in `RoadmapCard.title` (so round trips stay lossless) and `src/features/project-shared/milestones.ts` splits it off
+for display, editing, progress and the planner backlog. The active milestone is the open one (no `released`) with
+the earliest `due`; one without a due date sorts last, ties keep list order.
 
 ### Planner (calendar) format
 
@@ -159,6 +179,12 @@ title); an item that is just a tag (`- [ ] #my-app`) means "work on this project
 created with a `# YYYY-MM` title on first write, new days are inserted in date order, and a day left with no
 items and no other content is removed. Dates are plain local calendar dates (all maths on year/month/day
 numbers); weeks start on the locale's first day (`Intl.Locale` week info, Monday otherwise).
+
+A plan item is linked to a roadmap card purely by the same project and the same title (the card title without its
+`@milestone` tag; `plannedKey` in `useBacklog.ts`), with no ids and no syncing: done states and renames are not
+propagated either way. The planner uses the link to suggest open cards while typing an item (`TaskField`, on the
+generic `src/ui/Combobox`), to show a card's milestone on its plan items, and the roadmap board shows the nearest open
+planned day of a card (`cardSchedules` in `schedule.ts`, from the plan of the previous, current and next month).
 
 ## Storage contract
 
@@ -296,7 +322,7 @@ scripts/                    setup.mjs (+ setup-lib.mjs), sandbox.mjs, desktop-ic
 src/desktop/                window.hq type + getDesktop(), DesktopUpdateBanner
 content/                    demo content
 src/app/                    shell: App, routes, Sidebar, Topbar, ProjectLayout (tabs)
-src/ui/                     shared primitives: Button, IconButton, Input, Textarea, Select, Modal,
+src/ui/                     shared primitives: Button, IconButton, Input, Textarea, Select, Combobox, Modal,
                             ConfirmDialog, Tabs, Toast (useToast), EmptyState, Spinner, Badge, Card
 src/styles/                 tokens.css, base.css
 src/i18n/                   useLang(), useMessages(dict); each feature keeps its own `messages.ts` ({ tr, en })
@@ -304,18 +330,20 @@ src/storage/                types.ts, index.ts, local.ts, github.ts (+ github se
 src/data/                   types.ts, projects.ts (useProjects, useProject, saveProjectMeta, createProject,
                             deleteProject), files.ts (useTextFile, useFileList), slug.ts
 src/components/markdown/    MarkdownDoc (editor + preview + image upload): `<MarkdownDoc path="…" />`
-src/features/dashboard/     DashboardPage
+src/features/dashboard/     DashboardPage, ProjectCard; sortable cards: useProjectOrder (writes `order`),
+                            useCardDrag (drag and drop), ReorderHandle (keys / move menu), reorder.ts (pure)
 src/features/overview/      OverviewTab (project details + edit form)
 src/features/notes/         NotesTab
-src/features/roadmap/       RoadmapTab
+src/features/roadmap/       RoadmapTab (board, MilestoneStrip, MilestonesDialog, PlannedChip)
 src/features/stores/        StoresTab
 src/features/ads/           AdsTab
 src/features/links/         LinksTab (quick-launch cards, grouped)
 src/features/settings/      SettingsPage (GitHub connection; local repository info + LocalRepoForm; desktop section;
                             theme, language)
 src/features/publish/       PublishButton (topbar) + publish panel
-src/features/planner/       PlannerPage (week / month / day detail, backlog of open roadmap cards), dashboard
-                            TodayBlock; model.ts + operations.ts + dates.ts are pure and unit-tested
+src/features/planner/       PlannerPage (week / month / day detail, backlog of open roadmap cards, task picker),
+                            dashboard TodayBlock, useCardSchedules (planned days for the roadmap board); model.ts +
+                            operations.ts + dates.ts + schedule.ts + tasks.ts are pure and unit-tested
 ```
 
 ### Foundation details (as built)

@@ -1,22 +1,40 @@
 // Edits one card. Works on its own snapshot, so the board can re-render (e.g. after a change on disk)
 // without losing what is being typed here.
 import { useState, type FormEvent } from 'react';
+import type { Milestone } from '../../data';
 import { useMessages } from '../../i18n';
-import { Button, Input, Modal, Textarea } from '../../ui';
+import { Button, Input, Modal, Select, Textarea } from '../../ui';
+import { milestoneIds, splitMilestone } from '../project-shared/milestones';
 import { detailsToText, type RoadmapCard } from './model';
 import { roadmapMessages } from './messages';
 import styles from './Board.module.css';
 
+export interface CardEditorPatch {
+  /** Title without the milestone tag. */
+  title: string;
+  /** Milestone id, or null for none. */
+  milestone: string | null;
+  detailsText: string;
+}
+
 interface CardEditorProps {
   card: RoadmapCard;
-  onSave: (patch: { title: string; detailsText: string }) => void;
+  /** The project's milestones (the select is hidden when there are none). */
+  milestones: readonly Milestone[];
+  onSave: (patch: CardEditorPatch) => void;
   onDelete: () => void;
   onClose: () => void;
 }
 
-export function CardEditor({ card, onSave, onDelete, onClose }: CardEditorProps) {
+// Select value for "no milestone"; never a valid milestone id (ids start with a letter or digit).
+const NONE = '-';
+
+export function CardEditor({ card, milestones, onSave, onDelete, onClose }: CardEditorProps) {
   const t = useMessages(roadmapMessages);
-  const [title, setTitle] = useState(card.title);
+  const [ids] = useState(() => milestoneIds(milestones));
+  const [initial] = useState(() => splitMilestone(card.title, ids));
+  const [title, setTitle] = useState(initial.title);
+  const [milestone, setMilestone] = useState(initial.milestone ?? NONE);
   const [details, setDetails] = useState(() => detailsToText(card.details));
   const [error, setError] = useState('');
   const [confirming, setConfirming] = useState(false);
@@ -28,7 +46,13 @@ export function CardEditor({ card, onSave, onDelete, onClose }: CardEditorProps)
       setError(t.titleRequired);
       return;
     }
-    onSave({ title: title.trim(), detailsText: details });
+    // A title ending in a milestone tag would be read as that milestone; the select is the only way to set one.
+    const trailing = splitMilestone(title.trim(), ids).milestone;
+    if (trailing) {
+      setError(t.titleEndsWithTag(trailing));
+      return;
+    }
+    onSave({ title: title.trim(), milestone: milestone === NONE ? null : milestone, detailsText: details });
   };
 
   if (confirming) {
@@ -48,7 +72,7 @@ export function CardEditor({ card, onSave, onDelete, onClose }: CardEditorProps)
           </>
         }
       >
-        <p>{t.deleteCardText(card.title || t.untitled)}</p>
+        <p>{t.deleteCardText(initial.title || t.untitled)}</p>
       </Modal>
     );
   }
@@ -84,6 +108,17 @@ export function CardEditor({ card, onSave, onDelete, onClose }: CardEditorProps)
             setError('');
           }}
         />
+        {milestones.length > 0 && (
+          <Select
+            label={t.milestone}
+            value={milestone}
+            onChange={setMilestone}
+            options={[
+              { value: NONE, label: t.noMilestone },
+              ...milestones.map((m) => ({ value: m.id, label: m.name })),
+            ]}
+          />
+        )}
         <Textarea
           label={t.details}
           hint={t.detailsHint}

@@ -3,6 +3,7 @@
 import { ArrowDown, ArrowRight, ArrowUp } from 'lucide-react';
 import { useMessages } from '../../i18n';
 import { Button, Modal } from '../../ui';
+import { stripMilestone } from '../project-shared/milestones';
 import { columnCards, type RoadmapDoc } from './model';
 import { roadmapMessages } from './messages';
 import styles from './Board.module.css';
@@ -10,12 +11,14 @@ import styles from './Board.module.css';
 interface MoveCardDialogProps {
   doc: RoadmapDoc;
   cardId: string;
+  /** The project's milestone ids (their tag is not shown in the card name). */
+  milestoneIds: ReadonlySet<string>;
   onShift: (delta: -1 | 1) => void;
   onMoveTo: (columnId: string) => void;
   onClose: () => void;
 }
 
-export function MoveCardDialog({ doc, cardId, onShift, onMoveTo, onClose }: MoveCardDialogProps) {
+export function MoveCardDialog({ doc, cardId, milestoneIds, onShift, onMoveTo, onClose }: MoveCardDialogProps) {
   const t = useMessages(roadmapMessages);
   const column = doc.columns.find((c) => columnCards(c).some((card) => card.id === cardId));
   if (!column) return null;
@@ -37,7 +40,7 @@ export function MoveCardDialog({ doc, cardId, onShift, onMoveTo, onClose }: Move
       }
     >
       <div className={styles.moveDialog}>
-        <p className={styles.moveCardName}>{card.title || t.untitled}</p>
+        <p className={styles.moveCardName}>{stripMilestone(card.title, milestoneIds) || t.untitled}</p>
         <p className={styles.muted} aria-live="polite">
           {t.position(index + 1, cards.length, columnName)}
         </p>

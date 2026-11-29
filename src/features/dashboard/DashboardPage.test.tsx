@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryStorage } from '../../storage/memory';
 import { meta, readMeta, renderAt } from '../project-shared/testUtils';
 
 describe('DashboardPage', () => {
@@ -35,6 +36,21 @@ describe('DashboardPage', () => {
     expect(screen.queryByRole('heading', { name: 'Old' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Show archived (1)' }));
     expect(screen.getByRole('heading', { name: 'Old' })).toBeInTheDocument();
+  });
+
+  it("shows the active milestone's progress without re-reading project.json per card", async () => {
+    const readText = vi.spyOn(MemoryStorage.prototype, 'readText');
+    const list = vi.spyOn(MemoryStorage.prototype, 'list');
+    renderAt('/', {
+      'projects/a/project.json': meta({ name: 'Alpha', milestones: [{ id: 'v1', name: 'v1', due: '2026-12-01' }] }),
+      'projects/a/roadmap.md': '# R\n## Now\n- [x] one @v1\n- [ ] two @v1\n- [ ] three\n',
+    });
+    expect(await screen.findByText('v1: 1/2 done · 50%')).toBeInTheDocument();
+    // project.json is only read by project list loads (one list + one read each), never per card.
+    const metaReads = readText.mock.calls.filter(([path]) => path === 'projects/a/project.json').length;
+    expect(metaReads).toBe(list.mock.calls.filter(([prefix]) => prefix === 'projects').length);
+    readText.mockRestore();
+    list.mockRestore();
   });
 
   it('creates a project with type defaults and opens it', async () => {

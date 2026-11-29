@@ -26,7 +26,8 @@ import { plannerMessages } from './messages';
 import { dayItems, type PlanItem } from './model';
 import { MonthView } from './MonthView';
 import { MoveItemDialog } from './MoveItemDialog';
-import { plannedKey, useBacklog } from './useBacklog';
+import type { TaskSource } from './tasks';
+import { cardMilestones, plannedKey, useBacklog } from './useBacklog';
 import { useCalendar, useToday } from './useCalendar';
 import { useDragDrop } from './useDragDrop';
 import { usePlan } from './usePlan';
@@ -101,6 +102,8 @@ export function PlannerPage() {
     () => new Set(plan.items.filter((i) => !i.done).map((i) => plannedKey(i.project, i.title))),
     [plan.items],
   );
+  const tasks = useMemo<TaskSource>(() => ({ backlog, planned }), [backlog, planned]);
+  const milestones = useMemo(() => cardMilestones(backlog), [backlog]);
 
   const dnd = useDragDrop((payload, date, index) => {
     setSelected(date);
@@ -110,6 +113,7 @@ export function PlannerPage() {
 
   const controlsFor = (back?: DateKey): ItemControls => ({
     projects: projectMap,
+    milestoneOf: (item) => milestones.get(plannedKey(item.project, item.title)),
     onToggle: (item) => void run(plan.toggle(item, !item.done)),
     onEdit: (item) => setDialog({ kind: 'edit', item, back }),
     onMove: (item) => setDialog({ kind: 'move', item, back }),
@@ -238,6 +242,7 @@ export function PlannerPage() {
                   isToday={date === today}
                   isSelected={date === selected}
                   projects={projects}
+                  tasks={tasks}
                   controls={controlsFor()}
                   drop={dnd.zone(date)}
                   dropIndex={dnd.drop?.date === date ? dnd.drop.index : undefined}
@@ -286,6 +291,7 @@ export function PlannerPage() {
           items={itemsByDate.get(dialog.date) ?? []}
           calendar={calendar}
           projects={projects}
+          tasks={tasks}
           controls={controlsFor(dialog.date)}
           onAdd={(title, project) => void run(plan.add(dialog.date, title, project))}
           onClose={() => setDialog(null)}
@@ -300,6 +306,7 @@ export function PlannerPage() {
           key={dialog.item.key}
           item={item}
           projects={projects}
+          tasks={tasks}
           onSave={(patch) => {
             void run(plan.edit(item, patch));
             closeDialog(dialog.back);

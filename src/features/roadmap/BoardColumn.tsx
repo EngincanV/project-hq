@@ -1,6 +1,11 @@
+// One board column: header, its (visible) cards with drag and drop, and the quick-add input.
 import { Fragment, type DragEvent } from 'react';
+import type { Milestone } from '../../data';
+import { splitMilestone } from '../project-shared/milestones';
 import { useMessages } from '../../i18n';
 import { cx } from '../../ui';
+import type { DateKey } from '../planner/dates';
+import type { CardSchedule } from '../planner/schedule';
 import { CardItem } from './CardItem';
 import { ColumnHeader } from './ColumnHeader';
 import { columnCards, countCards, type RoadmapCard, type RoadmapColumn } from './model';
@@ -17,6 +22,13 @@ export interface DragInfo {
 interface BoardColumnProps {
   column: RoadmapColumn;
   hideDone: boolean;
+  /** The project's milestones by id. */
+  milestones: ReadonlyMap<string, Milestone>;
+  /** Only cards of this milestone are shown (and counted); null shows every card. */
+  filter: string | null;
+  /** When cards are planned, by title without the milestone tag. */
+  schedules: ReadonlyMap<string, CardSchedule>;
+  today: DateKey;
   isFirst: boolean;
   isLast: boolean;
   drag: DragInfo | null;
@@ -47,11 +59,13 @@ function dropIndexAt(list: HTMLElement, clientY: number, total: number): number 
 }
 
 export function BoardColumn(props: BoardColumnProps) {
-  const { column, hideDone, drag, dropIndex } = props;
+  const { column, hideDone, milestones, filter, drag, dropIndex } = props;
   const t = useMessages(roadmapMessages);
-  const cards = columnCards(column);
-  const { done, total } = countCards(cards);
-  const visible = cards.map((card, index) => ({ card, index })).filter(({ card }) => !hideDone || !card.done);
+  const ids = new Set(milestones.keys());
+  const cards = columnCards(column).map((card, index) => ({ card, index, ...splitMilestone(card.title, ids) }));
+  const inFilter = cards.filter((c) => filter === null || c.milestone === filter);
+  const { done, total } = countCards(inFilter.map((c) => c.card));
+  const visible = inFilter.filter(({ card }) => !hideDone || !card.done);
   const name = column.title || t.untitled;
   const indicatorAtEnd = dropIndex !== null && !visible.some(({ index }) => index === dropIndex);
 
@@ -59,7 +73,7 @@ export function BoardColumn(props: BoardColumnProps) {
     if (!drag) return;
     e.preventDefault();
     e.dataTransfer.dropEffect = 'move';
-    props.onDragOverIndex(dropIndexAt(e.currentTarget, e.clientY, total));
+    props.onDragOverIndex(dropIndexAt(e.currentTarget, e.clientY, cards.length));
   };
 
   const onDragLeave = (e: DragEvent<HTMLElement>) => {
@@ -69,7 +83,7 @@ export function BoardColumn(props: BoardColumnProps) {
   const onDrop = (e: DragEvent<HTMLElement>) => {
     if (!drag) return;
     e.preventDefault();
-    props.onDrop(dropIndexAt(e.currentTarget, e.clientY, total));
+    props.onDrop(dropIndexAt(e.currentTarget, e.clientY, cards.length));
   };
 
   const indicator = <li className={styles.dropIndicator} aria-hidden="true" />;
@@ -92,11 +106,15 @@ export function BoardColumn(props: BoardColumnProps) {
         onDragLeave={onDragLeave}
         onDrop={onDrop}
       >
-        {visible.map(({ card, index }) => (
+        {visible.map(({ card, index, title, milestone }) => (
           <Fragment key={card.id}>
             {dropIndex === index && indicator}
             <CardItem
               card={card}
+              title={title}
+              milestone={milestone ? milestones.get(milestone) : undefined}
+              schedule={props.schedules.get(title.trim())}
+              today={props.today}
               index={index}
               dragging={drag?.cardId === card.id}
               onToggle={() => props.onToggle(card)}
@@ -104,7 +122,7 @@ export function BoardColumn(props: BoardColumnProps) {
               onMove={() => props.onMoveMenu(card)}
               onDragStart={(e) => {
                 e.dataTransfer.effectAllowed = 'move';
-                e.dataTransfer.setData('text/plain', card.title);
+                e.dataTransfer.setData('text/plain', title);
                 props.onDragStart({ cardId: card.id, columnId: column.id, index });
               }}
               onDragEnd={props.onDragEnd}

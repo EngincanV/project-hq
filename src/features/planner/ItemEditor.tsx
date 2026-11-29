@@ -1,5 +1,7 @@
 // Edits one plan item: title, project and day. Works on its own snapshot so the page can re-render
-// underneath without losing what is being typed.
+// underneath without losing what is being typed. The title suggests the open roadmap cards (of the chosen
+// project, or of every project, then picking one sets the project too); with an empty title (a "work on this
+// project" item) the suggestions open right away, so the item is easy to turn into a concrete task.
 import { useState, type FormEvent } from 'react';
 import type { Project } from '../../data';
 import { useMessages } from '../../i18n';
@@ -7,6 +9,8 @@ import { Button, Input, Modal, Select } from '../../ui';
 import { isDateKey, type DateKey } from './dates';
 import type { PlanItem } from './model';
 import { plannerMessages } from './messages';
+import { TaskField } from './TaskField';
+import type { TaskSource } from './tasks';
 import styles from './Planner.module.css';
 
 export interface ItemPatch {
@@ -18,12 +22,14 @@ export interface ItemPatch {
 interface ItemEditorProps {
   item: PlanItem;
   projects: readonly Project[];
+  /** Suggestions for the title (open roadmap cards); none when undefined. */
+  tasks?: TaskSource;
   onSave: (patch: ItemPatch) => void;
   onDelete: () => void;
   onClose: () => void;
 }
 
-export function ItemEditor({ item, projects, onSave, onDelete, onClose }: ItemEditorProps) {
+export function ItemEditor({ item, projects, tasks, onSave, onDelete, onClose }: ItemEditorProps) {
   const t = useMessages(plannerMessages);
   const [title, setTitle] = useState(item.title);
   const [project, setProject] = useState(item.project ?? '');
@@ -69,13 +75,21 @@ export function ItemEditor({ item, projects, onSave, onDelete, onClose }: ItemEd
       }
     >
       <form id={formId} className={styles.form} onSubmit={submit} noValidate>
-        <Input
+        <TaskField
           label={t.fieldTitle}
           hint={t.fieldTitleHint}
           value={title}
           error={error.title}
-          onChange={(e) => {
-            setTitle(e.target.value);
+          project={project || null}
+          tasks={tasks}
+          openOnFocus={title === ''}
+          onChange={(value) => {
+            setTitle(value);
+            setError((prev) => ({ ...prev, title: undefined }));
+          }}
+          onPick={(task) => {
+            setTitle(task.title);
+            if (!project) setProject(task.project);
             setError((prev) => ({ ...prev, title: undefined }));
           }}
         />

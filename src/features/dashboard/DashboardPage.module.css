@@ -60,6 +60,56 @@
   list-style: none;
 }
 
+/* Sortable cards: the dragged one is dimmed, the drop position is a bar in the gap before/after a card. */
+.sortable {
+  position: relative;
+}
+
+.dragging {
+  opacity: 0.45;
+}
+
+.dropBeforeX::before,
+.dropAfterX::after,
+.dropBeforeY::before,
+.dropAfterY::after {
+  content: '';
+  position: absolute;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  pointer-events: none;
+}
+
+.dropBeforeX::before,
+.dropAfterX::after {
+  top: 0;
+  bottom: 0;
+  width: 3px;
+}
+
+.dropBeforeX::before {
+  left: calc(var(--space-4) / -2 - 1.5px);
+}
+
+.dropAfterX::after {
+  right: calc(var(--space-4) / -2 - 1.5px);
+}
+
+.dropBeforeY::before,
+.dropAfterY::after {
+  left: 0;
+  right: 0;
+  height: 3px;
+}
+
+.dropBeforeY::before {
+  top: calc(var(--space-4) / -2 - 1.5px);
+}
+
+.dropAfterY::after {
+  bottom: calc(var(--space-4) / -2 - 1.5px);
+}
+
 .archived {
   display: flex;
   flex-direction: column;

@@ -1,4 +1,5 @@
-// Dashboard block: today's plan items grouped by project, with working checkboxes.
+// Dashboard block: today's plan items grouped by project, with working checkboxes and the milestone of the
+// roadmap card an item stands for.
 import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { CalendarDays } from 'lucide-react';
@@ -8,6 +9,7 @@ import { useToast } from '../../ui';
 import { monthOf } from './dates';
 import { ItemList, type ItemControls } from './ItemList';
 import { dayItems } from './model';
+import { cardMilestones, plannedKey, useBacklog } from './useBacklog';
 import { plannerMessages } from './messages';
 import { useCalendar, useToday } from './useCalendar';
 import { usePlan } from './usePlan';
@@ -27,11 +29,17 @@ export function TodayBlock({ projects }: TodayBlockProps) {
   const slugs = useMemo(() => new Set(projects.map((p) => p.slug)), [projects]);
   const plan = usePlan([monthOf(today)], slugs);
   const items = plan.items.filter((i) => i.date === today);
+  // Milestone chips need the roadmaps, but only of the projects in today's titled items (none: nothing is read).
+  const linkedKey = [...new Set(items.filter((i) => i.project && i.title).map((i) => i.project!))].sort().join(',');
+  const linked = useMemo(() => new Set(linkedKey ? linkedKey.split(',') : []), [linkedKey]);
+  const { backlog } = useBacklog(projects, linked);
+  const milestones = useMemo(() => cardMilestones(backlog), [backlog]);
   const indexOf = new Map(items.map((item, i) => [item.key, i]));
   const open = () => navigate(`/plan/${today}`);
 
   const controls: ItemControls = {
     projects: new Map(projects.map((p) => [p.slug, p])),
+    milestoneOf: (item) => milestones.get(plannedKey(item.project, item.title)),
     onToggle: (item) => void plan.toggle(item, !item.done).catch(() => toast.show(t.saveError, 'error')),
     onEdit: open,
   };

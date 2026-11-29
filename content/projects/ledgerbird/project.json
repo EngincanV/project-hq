@@ -14,5 +14,9 @@
     { "id": "search-console", "label": "Google Search Console", "url": "https://search.google.com/search-console", "group": "Analytics" },
     { "id": "stripe", "label": "Stripe", "url": "https://dashboard.stripe.com", "group": "Payments" },
     { "id": "vercel", "label": "Vercel", "url": "https://vercel.com/dashboard", "group": "Hosting" }
+  ],
+  "milestones": [
+    { "id": "public-beta", "name": "Public beta", "due": "2026-12-31" },
+    { "id": "v1.0", "name": "v1.0", "due": "2027-03-01" }
   ]
 }

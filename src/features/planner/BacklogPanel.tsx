@@ -1,11 +1,13 @@
-// Open roadmap cards of every active project, to drag onto a day or add to the selected day with "+".
+// Open roadmap cards of every active project (with their milestone), to drag onto a day or add to the selected
+// day with "+".
 import { useState, type DragEvent } from 'react';
 import { Plus } from 'lucide-react';
 import { useMessages } from '../../i18n';
 import { cx, IconButton, Spinner } from '../../ui';
+import { MilestoneChip } from '../project-shared/MilestoneChip';
 import { plannerMessages } from './messages';
 import { ProjectLabel } from './ProjectLabel';
-import { plannedKey, type BacklogProject } from './useBacklog';
+import { findMilestone, plannedKey, type BacklogProject } from './useBacklog';
 import type { DragPayload } from './useDragDrop';
 import styles from './Planner.module.css';
 
@@ -68,8 +70,9 @@ function BacklogProjectSection({ entry, planned, targetLabel, onAdd, onDragStart
         <p className={styles.muted}>{t.noOpenCards}</p>
       ) : (
         <ul className={styles.backlogCards}>
-          {shown.map((title, i) => {
+          {shown.map(({ title, milestone: id }, i) => {
             const isPlanned = planned.has(plannedKey(slug, title));
+            const milestone = findMilestone(project, id);
             return (
               <li
                 key={`${i}:${title}`}
@@ -80,6 +83,12 @@ function BacklogProjectSection({ entry, planned, targetLabel, onAdd, onDragStart
               >
                 <span className={styles.backlogTitle}>
                   {title}
+                  {milestone && (
+                    <>
+                      {' '}
+                      <MilestoneChip milestone={milestone} />
+                    </>
+                  )}
                   {isPlanned && <span className={styles.plannedHint}> · {t.planned}</span>}
                 </span>
                 <IconButton size="sm" label={t.addCard(title, targetLabel)} icon={<Plus size={14} />} onClick={() => onAdd(slug, title)} />

@@ -1,9 +1,13 @@
 // The board: columns side by side, card editor, move menu and column delete confirmation.
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import type { Milestone } from '../../data';
 import { useMessages } from '../../i18n';
 import { ConfirmDialog, useToast } from '../../ui';
+import type { DateKey } from '../planner/dates';
+import type { CardSchedule } from '../planner/schedule';
+import { joinMilestone, splitMilestone } from '../project-shared/milestones';
 import { BoardColumn, type DragInfo } from './BoardColumn';
-import { CardEditor } from './CardEditor';
+import { CardEditor, type CardEditorPatch } from './CardEditor';
 import { columnCards, detailsToText, textToDetails, type RoadmapCard, type RoadmapDoc } from './model';
 import { roadmapMessages } from './messages';
 import { MoveCardDialog } from './MoveCardDialog';
@@ -26,6 +30,13 @@ import styles from './Board.module.css';
 interface BoardProps {
   roadmap: Roadmap;
   hideDone: boolean;
+  /** The project's milestones (cards are tagged `@<id>`). */
+  milestones: readonly Milestone[];
+  /** Milestone id the board is filtered to; new cards get it too. Null shows everything. */
+  filter: string | null;
+  /** When cards are planned, by title without the milestone tag (see `cardSchedules`). */
+  schedules: ReadonlyMap<string, CardSchedule>;
+  today: DateKey;
 }
 
 /**
@@ -39,10 +50,12 @@ function findEdited(doc: RoadmapDoc, original: RoadmapCard): RoadmapCard | undef
   return byId && same(byId) ? byId : all.find(same);
 }
 
-export function Board({ roadmap, hideDone }: BoardProps) {
+export function Board({ roadmap, hideDone, milestones, filter, schedules, today }: BoardProps) {
   const t = useMessages(roadmapMessages);
   const toast = useToast();
   const { doc } = roadmap;
+  const byId = useMemo(() => new Map(milestones.map((m) => [m.id, m])), [milestones]);
+  const ids = useMemo(() => new Set(byId.keys()), [byId]);
   const [editing, setEditing] = useState<RoadmapCard | null>(null);
   const [moving, setMoving] = useState<string | null>(null);
   const [deletingColumn, setDeletingColumn] = useState<string | null>(null);
@@ -53,7 +66,12 @@ export function Board({ roadmap, hideDone }: BoardProps) {
     roadmap.apply(op).catch(() => toast.show(t.saveError, 'error'));
   };
 
-  const saveEdit = ({ title, detailsText }: { title: string; detailsText: string }) => {
+  /** A quick-added card gets the filtered milestone, unless it was typed with a milestone tag of its own. */
+  const newCardTitle = (typed: string) =>
+    filter && !splitMilestone(typed, ids).milestone ? joinMilestone(typed, filter) : typed;
+
+  const saveEdit = ({ title: plainTitle, milestone, detailsText }: CardEditorPatch) => {
+    const title = joinMilestone(plainTitle, milestone);
     if (!editing) return;
     const target = findEdited(doc, editing);
     if (!target) {
@@ -98,6 +116,10 @@ export function Board({ roadmap, hideDone }: BoardProps) {
             key={column.id}
             column={column}
             hideDone={hideDone}
+            milestones={byId}
+            filter={filter}
+            schedules={schedules}
+            today={today}
             isFirst={i === 0}
             isLast={i === doc.columns.length - 1}
             drag={drag}
@@ -111,7 +133,7 @@ export function Board({ roadmap, hideDone }: BoardProps) {
               })
             }
             onDrop={(index) => dropOn(column.id, index)}
-            onAddCard={(title) => run((d) => addCard(d, column.id, title))}
+            onAddCard={(title) => run((d) => addCard(d, column.id, newCardTitle(title)))}
             onToggle={(card) => run((d) => toggleCard(d, card.id, !card.done))}
             onOpen={setEditing}
             onMoveMenu={(card) => setMoving(card.id)}
@@ -128,12 +150,19 @@ export function Board({ roadmap, hideDone }: BoardProps) {
       </div>
 
       {editing && (
-        <CardEditor card={editing} onSave={saveEdit} onDelete={removeEdited} onClose={() => setEditing(null)} />
+        <CardEditor
+          card={editing}
+          milestones={milestones}
+          onSave={saveEdit}
+          onDelete={removeEdited}
+          onClose={() => setEditing(null)}
+        />
       )}
       {moving && (
         <MoveCardDialog
           doc={doc}
           cardId={moving}
+          milestoneIds={ids}
           onShift={(delta) => run((d) => shiftCard(d, moving, delta))}
           onMoveTo={(columnId) => {
             run((d) => moveCard(d, moving, columnId, Number.POSITIVE_INFINITY));

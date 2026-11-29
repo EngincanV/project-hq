@@ -18,6 +18,32 @@ const files = () => ({
 });
 
 describe('OverviewTab', () => {
+  it('lists milestones with state and progress, linking to the roadmap', async () => {
+    renderAt('/p/game', {
+      'projects/game/project.json': meta({
+        milestones: [
+          { id: 'v1.0', name: 'v1.0', released: '2026-10-01' },
+          { id: 'v1.1', name: 'v1.1', due: '2099-01-15' },
+        ],
+      }),
+      'projects/game/roadmap.md': '## Now\n- [x] a @v1.0\n- [ ] b @v1.1\n- [x] c @v1.1\n- [ ] d\n',
+    });
+    const section = await screen.findByRole('region', { name: 'Milestones' });
+    expect(within(section).getByText(/^Released/)).toBeInTheDocument();
+    expect(within(section).getByText(/^Due/)).toBeInTheDocument();
+    expect(within(section).getByRole('progressbar', { name: 'v1.1 progress' })).toHaveAttribute('aria-valuenow', '50');
+    expect(within(section).getByText('1/2 · 50%')).toBeInTheDocument();
+    expect(within(section).getByRole('link', { name: 'Open on the roadmap' })).toHaveAttribute('href', '/p/game/roadmap');
+    // The overview's own progress fact stays roadmap-wide.
+    expect(screen.getByText('Roadmap: 2/4 done')).toBeInTheDocument();
+  });
+
+  it('hides the milestones section when there are none', async () => {
+    renderAt('/p/game', files());
+    expect(await screen.findByText('Roadmap: 0/1 done')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Milestones' })).not.toBeInTheDocument();
+  });
+
   it('shows the project at a glance with safe links only', async () => {
     renderAt('/p/game', files());
     expect(await screen.findByRole('link', { name: /game\.test/ })).toHaveAttribute('href', 'https://game.test/');

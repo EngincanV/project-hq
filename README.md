@@ -19,10 +19,10 @@ switching between five tools. Everything you write is plain Markdown and JSON in
 Publish button turns your edits into a commit, and because the content is just files, you can also edit it with any
 editor or a coding agent such as Claude Code. It runs in your browser or as a desktop app for macOS and Windows.
 
-- **Projects:** a dashboard of all your apps with status and roadmap progress.
+- **Projects:** a dashboard of all your apps with status and roadmap progress, in the order you choose by drag and drop.
 - **Notes:** a Markdown editor with split preview, task lists and images.
-- **Roadmap:** a board per project, stored as a simple Markdown checklist.
-- **Planner:** a week and month calendar across all projects.
+- **Roadmap:** a board per project, stored as a simple Markdown checklist, with milestones and their progress.
+- **Planner:** a week and month calendar across all projects that suggests your open roadmap cards as tasks.
 - **Stores and ads:** Google Play, App Store and AdMob ids, status and links.
 - **Links:** quick-launch cards for every console and dashboard.
 - **Publish:** review changes and commit them with your own git.
@@ -85,12 +85,13 @@ or SSH key. See [docs/publishing.md](docs/publishing.md) and [docs/ARCHITECTURE.
 ## Usage
 
 - **Projects.** Create a project on the dashboard, then set its type, status, emoji and colour in **Overview**. Turn on
-  the Stores and Ads tabs there when you need them.
+  the Stores and Ads tabs there when you need them. Drag the cards (or use their grip handle) to reorder them.
 - **Notes.** Write as many Markdown notes per project as you like. Paste or drop images; they are saved next to the
   notes. Notes save automatically.
-- **Roadmap.** Add columns and cards, drag cards between columns and tick them off. Switch to the raw Markdown any time.
-- **Planner.** Plan your days across all projects. Drag open roadmap cards from the backlog onto a day; today's plan
-  also shows on the dashboard.
+- **Roadmap.** Add columns and cards, drag cards between columns and tick them off. Group cards into milestones
+  (versions) and follow their progress. Switch to the raw Markdown any time.
+- **Planner.** Plan your days across all projects. Pick open roadmap cards while you type, or drag them from the
+  backlog onto a day; today's plan also shows on the dashboard.
 - **Stores and ads.** Keep package names, bundle ids, status, versions and AdMob ids per project. Project HQ builds the
   listing and console links; it does not call Google or Apple APIs.
 - **Links.** Add quick-launch cards for Play Console, App Store Connect, Firebase, Stripe and anything else.

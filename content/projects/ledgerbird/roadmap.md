@@ -1,15 +1,15 @@
 # Roadmap
 
 ## Now
-- [ ] Stripe checkout for the Pro plan
-- [ ] PDF invoice template v2
+- [ ] Stripe checkout for the Pro plan @public-beta
+- [ ] PDF invoice template v2 @public-beta
   Logo upload, custom footer, EU VAT line.
-- [x] Magic-link sign-in
+- [x] Magic-link sign-in @public-beta
 
 ## Next
-- [ ] Recurring invoices
-- [ ] Payment reminders by email
-- [ ] Landing page: pricing section
+- [ ] Recurring invoices @v1.0
+- [ ] Payment reminders by email @v1.0
+- [ ] Landing page: pricing section @public-beta
 
 ## Later
 - [ ] Multi-currency

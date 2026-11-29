@@ -20,10 +20,10 @@ deposunda düz Markdown ve JSON olarak durur. **Yayınla** düğmesi düzenlemel
 dosyalardan oluştuğu için onu herhangi bir editörle ya da Claude Code gibi bir kodlama ajanıyla da düzenleyebilirsin.
 Tarayıcıda ya da macOS ve Windows için masaüstü uygulaması olarak çalışır.
 
-- **Projeler:** tüm uygulamaların durumları ve yol haritası ilerlemesiyle tek panoda.
+- **Projeler:** tüm uygulamaların durumları ve yol haritası ilerlemesiyle, sürükleyip bıraktığın sırayla tek panoda.
 - **Notlar:** bölünmüş önizlemeli, görev listeli ve görsel destekli Markdown editörü.
-- **Yol haritası:** her proje için basit bir Markdown listesi olarak saklanan pano.
-- **Takvim:** tüm projeler için haftalık ve aylık planlayıcı.
+- **Yol haritası:** her proje için basit bir Markdown listesi olarak saklanan, sürümleri ve ilerlemeleriyle pano.
+- **Takvim:** tüm projeler için, açık yol haritası kartlarını görev olarak öneren haftalık ve aylık planlayıcı.
 - **Mağazalar ve reklamlar:** Google Play, App Store ve AdMob kimlikleri, durumları ve bağlantıları.
 - **Bağlantılar:** her konsol ve panel için hızlı erişim kartları.
 - **Yayınla:** değişiklikleri gözden geçir ve kendi git'inle commit'le.
@@ -87,13 +87,14 @@ SSH anahtarını hiç görmez. Bkz. [docs/publishing.md](docs/publishing.md) ve 
 ## Kullanım
 
 - **Projeler.** Panodan bir proje oluştur, sonra **Genel bakış**'ta türünü, durumunu, emojisini ve rengini ayarla.
-  Gerekince Mağazalar ve Reklamlar sekmelerini de orada aç.
+  Gerekince Mağazalar ve Reklamlar sekmelerini de orada aç. Panodaki kartları sürükleyerek ya da
+  tutamaçlarıyla sırala.
 - **Notlar.** Her proje için istediğin kadar Markdown notu yaz. Görselleri yapıştır ya da sürükle; notların yanına
   kaydedilir. Notlar kendiliğinden kaydedilir.
-- **Yol haritası.** Sütun ve kart ekle, kartları sütunlar arasında taşı ve tamamlandı olarak işaretle. İstediğin an ham
-  Markdown'a geç.
-- **Takvim.** Günlerini tüm projeler için planla. Açık yol haritası kartlarını bekleyenler listesinden bir güne sürükle;
-  bugünün planı panoda da görünür.
+- **Yol haritası.** Sütun ve kart ekle, kartları sütunlar arasında taşı ve tamamlandı olarak işaretle. Kartları
+  sürümlere ayır ve ilerlemelerini izle. İstediğin an ham Markdown'a geç.
+- **Takvim.** Günlerini tüm projeler için planla. Açık yol haritası kartlarını yazarken seç ya da bekleyenler
+  listesinden bir güne sürükle; bugünün planı panoda da görünür.
 - **Mağazalar ve reklamlar.** Her proje için paket adlarını, bundle id'leri, durumları, sürümleri ve AdMob kimliklerini
   tut. Project HQ mağaza ve konsol bağlantılarını oluşturur; Google ya da Apple API'lerini çağırmaz.
 - **Bağlantılar.** Play Console, App Store Connect, Firebase, Stripe ve diğerleri için hızlı erişim kartları ekle.

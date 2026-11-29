@@ -1,10 +1,12 @@
 // A day's items grouped by project: the project label (or the day's "work on this project" item, which
-// stands for the project) followed by its to-dos; general items last.
+// stands for the project) followed by its to-dos; general items last. An item that names a roadmap card of its
+// project (same title) shows that card's milestone as a chip.
 import { Fragment, type DragEvent } from 'react';
 import { CalendarArrowUp, Trash2 } from 'lucide-react';
-import type { Project } from '../../data';
+import type { Milestone, Project } from '../../data';
 import { useMessages } from '../../i18n';
 import { cx, IconButton } from '../../ui';
+import { MilestoneChip } from '../project-shared/MilestoneChip';
 import { groupByProject, type PlanItem } from './model';
 import { plannerMessages, type PlannerText } from './messages';
 import { ProjectLabel } from './ProjectLabel';
@@ -12,6 +14,8 @@ import styles from './Planner.module.css';
 
 export interface ItemControls {
   projects: ReadonlyMap<string, Project>;
+  /** The milestone of the roadmap card an item stands for (see `cardMilestones`); no chips when undefined. */
+  milestoneOf?: (item: PlanItem) => Milestone | undefined;
   onToggle: (item: PlanItem) => void;
   onEdit: (item: PlanItem) => void;
   /** Shows a move button per row when given. */
@@ -89,6 +93,7 @@ function ItemRow({ item, index, lead, controls }: ItemRowProps) {
   const t = useMessages(plannerMessages);
   const name = itemName(item, controls.projects, t);
   const project = item.project ? controls.projects.get(item.project) : undefined;
+  const milestone = item.title ? controls.milestoneOf?.(item) : undefined;
   return (
     <li
       className={cx(styles.row, lead && styles.lead, item.done && styles.done, controls.dragging === item.key && styles.dragging)}
@@ -102,6 +107,12 @@ function ItemRow({ item, index, lead, controls }: ItemRowProps) {
       </label>
       <button type="button" className={styles.itemTitle} onClick={() => controls.onEdit(item)} title={name}>
         {!item.title && project ? <ProjectLabel project={project} /> : <span className={styles.itemText}>{name}</span>}
+        {milestone && (
+          <>
+            {' '}
+            <MilestoneChip milestone={milestone} className={styles.itemChip} />
+          </>
+        )}
       </button>
       <span className={styles.rowActions}>
         {controls.onMove && (

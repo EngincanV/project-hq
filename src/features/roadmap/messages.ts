@@ -44,6 +44,8 @@ export const roadmapMessages = defineMessages({
     editTitle: 'Kartı düzenle',
     cardTitle: 'Başlık',
     titleRequired: 'Başlık gerekli.',
+    titleEndsWithTag: (id: string) =>
+      `Başlık @${id} sürüm etiketiyle bitiyor. Etiketi başlıktan kaldır; sürümü aşağıdan seç.`,
     details: 'Ayrıntılar',
     detailsHint: 'Düz metin; Markdown listeleri de olur.',
     save: 'Kaydet',
@@ -53,6 +55,43 @@ export const roadmapMessages = defineMessages({
     deleteCardText: (title: string) => `"${title}" kalıcı olarak silinecek.`,
     cardGone: 'Bu kart bu arada değişti ya da silindi; düzenleme kaydedilmedi.',
     dropHere: 'Buraya bırak',
+    // milestones
+    milestones: 'Sürümler',
+    manageMilestones: 'Sürümler',
+    manageMilestonesLabel: 'Sürümleri yönet',
+    addMilestone: 'Sürüm ekle',
+    filterHint: 'Bir sürüme tıklayınca pano yalnızca onun kartlarını gösterir.',
+    showAll: 'Tüm kartlar',
+    filtering: (name: string) => `Yalnızca "${name}" kartları gösteriliyor`,
+    milestone: 'Sürüm',
+    noMilestone: 'Yok',
+    milestoneChip: (name: string) => `Sürüm: ${name}`,
+    // when a card is planned (planner)
+    plannedToday: 'Bugün',
+    plannedTomorrow: 'Yarın',
+    plannedLabel: (day: string, more: number, overdue: boolean) =>
+      `Planlandı: ${day}${more > 0 ? `, ${more} gün daha` : ''}${overdue ? ' (geçmiş bir gün, bitmedi)' : ''}. Takvimde aç`,
+    milestoneName: 'Ad',
+    milestoneNamePlaceholder: 'ör. v1.5',
+    milestoneDue: 'Hedef tarih (isteğe bağlı)',
+    milestoneTag: (id: string) => `Etiket: @${id}`,
+    milestoneTagHint: 'Bir kartın ilk satırının sonuna bu etiketi yazınca kart bu sürüme bağlanır.',
+    nameRequired: 'Ad gerekli.',
+    add: 'Ekle',
+    edit: 'Düzenle',
+    editMilestone: (name: string) => `"${name}" sürümünü düzenle`,
+    markReleased: 'Yayınlandı işaretle',
+    markReleasedLabel: (name: string) => `"${name}" yayınlandı olarak işaretle`,
+    reopen: 'Yeniden aç',
+    reopenLabel: (name: string) => `"${name}" sürümünü yeniden aç`,
+    deleteMilestone: (name: string) => `"${name}" sürümünü sil`,
+    deleteMilestoneTitle: 'Sürüm silinsin mi?',
+    deleteMilestoneText: (name: string, count: number) =>
+      count > 0
+        ? `"${name}" silinecek ve ${count} karttaki etiketi kaldırılacak. Kartlar yerinde kalır.`
+        : `"${name}" silinecek.`,
+    noMilestones: 'Henüz sürüm yok. Üzerinde çalıştığın sürümü ekle; kartları ona bağlayıp ilerlemesini izle.',
+    newMilestone: 'Yeni sürüm',
   },
   en: {
     title: 'Roadmap',
@@ -97,6 +136,8 @@ export const roadmapMessages = defineMessages({
     editTitle: 'Edit card',
     cardTitle: 'Title',
     titleRequired: 'A title is required.',
+    titleEndsWithTag: (id: string) =>
+      `The title ends with the milestone tag @${id}. Remove it from the title and pick the milestone below.`,
     details: 'Details',
     detailsHint: 'Plain text; Markdown lists work too.',
     save: 'Save',
@@ -106,6 +147,43 @@ export const roadmapMessages = defineMessages({
     deleteCardText: (title: string) => `"${title}" will be deleted for good.`,
     cardGone: 'This card changed or was deleted meanwhile; the edit was not saved.',
     dropHere: 'Drop here',
+    // milestones
+    milestones: 'Milestones',
+    manageMilestones: 'Milestones',
+    manageMilestonesLabel: 'Manage milestones',
+    addMilestone: 'Add milestone',
+    filterHint: 'Click a milestone to show only its cards.',
+    showAll: 'All cards',
+    filtering: (name: string) => `Showing only "${name}" cards`,
+    milestone: 'Milestone',
+    noMilestone: 'None',
+    milestoneChip: (name: string) => `Milestone: ${name}`,
+    // when a card is planned (planner)
+    plannedToday: 'Today',
+    plannedTomorrow: 'Tomorrow',
+    plannedLabel: (day: string, more: number, overdue: boolean) =>
+      `Planned: ${day}${more > 0 ? `, and ${more} more day${more === 1 ? '' : 's'}` : ''}${overdue ? ' (a past day, not done)' : ''}. Open in the planner`,
+    milestoneName: 'Name',
+    milestoneNamePlaceholder: 'e.g. v1.5',
+    milestoneDue: 'Due date (optional)',
+    milestoneTag: (id: string) => `Tag: @${id}`,
+    milestoneTagHint: 'A card belongs to a milestone when its first line ends with this tag.',
+    nameRequired: 'A name is required.',
+    add: 'Add',
+    edit: 'Edit',
+    editMilestone: (name: string) => `Edit milestone "${name}"`,
+    markReleased: 'Mark released',
+    markReleasedLabel: (name: string) => `Mark "${name}" released`,
+    reopen: 'Reopen',
+    reopenLabel: (name: string) => `Reopen "${name}"`,
+    deleteMilestone: (name: string) => `Delete milestone "${name}"`,
+    deleteMilestoneTitle: 'Delete milestone?',
+    deleteMilestoneText: (name: string, count: number) =>
+      count > 0
+        ? `"${name}" will be deleted and its tag removed from ${count} cards. The cards stay.`
+        : `"${name}" will be deleted.`,
+    noMilestones: 'No milestones yet. Add the version you are working towards, tag cards with it and follow its progress.',
+    newMilestone: 'New milestone',
   },
 });
 

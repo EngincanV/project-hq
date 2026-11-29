@@ -14,6 +14,13 @@ export interface StoreListing {
   version?: string;
 }
 export interface PanelLink { id: string; label: string; url: string; group?: string }
+/** A version / milestone. Roadmap cards belong to it through a trailing `@<id>` tag on their first line. */
+export interface Milestone {
+  id: string;        // the tag used in roadmap.md (`@<id>`); /^[a-z0-9][a-z0-9._-]*$/; never changes after creation
+  name: string;      // shown in the UI, e.g. "v1.5"
+  due?: string;      // YYYY-MM-DD, optional target date
+  released?: string; // YYYY-MM-DD it was marked released; absent = still open
+}
 export interface ProjectMeta {
   schema: 1;
   name: string;
@@ -29,6 +36,7 @@ export interface ProjectMeta {
   stores?: { android?: StoreListing; ios?: StoreListing };
   ads?: { admob?: { publisherId?: string; androidAppId?: string; iosAppId?: string; dashboardUrl?: string } };
   links?: PanelLink[];
+  milestones?: Milestone[];
 }
 
 /** A project as the app works with it: its folder name plus its parsed project.json. */

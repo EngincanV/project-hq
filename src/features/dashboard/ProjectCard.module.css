@@ -55,6 +55,35 @@
   border-radius: var(--radius-lg);
 }
 
+/* Reorder grip: shown on hover or focus; always on touch screens. Above the stretched link. */
+.handleSlot {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  margin-left: auto;
+  margin-right: calc(var(--space-1) * -1);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease);
+}
+
+.card:hover .handleSlot,
+.handleSlot:focus-within,
+.handleSlot:has([aria-expanded='true']) {
+  opacity: 1;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .handleSlot {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .handleSlot {
+    transition: none;
+  }
+}
+
 .tagline {
   color: var(--color-text-muted);
   font-size: var(--text-sm);

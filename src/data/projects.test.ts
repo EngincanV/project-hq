@@ -105,3 +105,82 @@ describe('project colour and emoji (only safe values reach styles)', () => {
     expect(JSON.parse((await storage.readText(`projects/${slug}/project.json`))!)).not.toHaveProperty('color');
   });
 });
+
+describe('milestones in project.json', () => {
+  const json = (extra: Record<string, unknown>) => JSON.stringify({ name: 'A', type: 'other', status: 'idea', ...extra });
+
+  it('keeps valid entries and drops invalid ones without throwing', () => {
+    const meta = parseProjectMeta(
+      json({
+        milestones: [
+          { id: 'v1.5', name: 'v1.5', due: '2026-12-15', note: 'kept' },
+          { id: 'public-beta', name: 'Public beta', released: '2026-10-01' },
+          { id: 'v1.5', name: 'Duplicate' },
+          { id: 'Bad Id', name: 'Bad' },
+          { id: '-dash', name: 'Bad start' },
+          { id: 'noname', name: '  ' },
+          { id: 'num', name: 7 },
+          { id: 'dates', name: 'Dates', due: '2026-02-30', released: 'yesterday' },
+          'v3',
+          null,
+          ['v4'],
+          42,
+        ],
+      }),
+    );
+    expect(meta?.milestones).toEqual([
+      { id: 'v1.5', name: 'v1.5', due: '2026-12-15', note: 'kept' },
+      { id: 'public-beta', name: 'Public beta', released: '2026-10-01' },
+      { id: 'dates', name: 'Dates' },
+    ]);
+  });
+
+  it.each([null, 'v1', { id: 'v1', name: 'v1' }, 3])('treats milestones %j as an empty list', (milestones) => {
+    expect(parseProjectMeta(json({ milestones }))?.milestones).toEqual([]);
+  });
+
+  it('leaves milestones out when the file has none', () => {
+    expect(parseProjectMeta(json({}))).not.toHaveProperty('milestones');
+  });
+
+  it('keeps hand-written (even invalid) milestone entries when an unrelated field is saved', async () => {
+    const raw = [
+      { id: 'V2', name: 'V2' },
+      { id: 'v1.5', name: 'v1.5', due: '2026-12-1' },
+      { id: 'beta', name: '' },
+    ];
+    const storage = new MemoryStorage({ 'projects/a/project.json': json({ milestones: raw }) });
+    const project = await loadProject(storage, 'a');
+    expect(project?.meta.milestones).toEqual([{ id: 'v1.5', name: 'v1.5' }]);
+    await saveProjectMeta(storage, 'a', { ...project!.meta, links: [{ id: 'x', label: 'X', url: 'https://x.test' }] });
+    const stored = JSON.parse((await storage.readText('projects/a/project.json'))!);
+    expect(stored.milestones).toEqual(raw);
+    expect(stored.links).toHaveLength(1);
+  });
+
+  it('writes the cleaned list once milestones really change, and never adds the key on its own', async () => {
+    const storage = new MemoryStorage({
+      'projects/a/project.json': json({ milestones: [{ id: 'V2', name: 'V2' }, { id: 'v1', name: 'v1' }] }),
+      'projects/b/project.json': json({}),
+    });
+    const a = await loadProject(storage, 'a');
+    await saveProjectMeta(storage, 'a', { ...a!.meta, milestones: [...a!.meta.milestones!, { id: 'v2', name: 'v2' }] });
+    expect(JSON.parse((await storage.readText('projects/a/project.json'))!).milestones).toEqual([
+      { id: 'v1', name: 'v1' },
+      { id: 'v2', name: 'v2' },
+    ]);
+    const b = await loadProject(storage, 'b');
+    await saveProjectMeta(storage, 'b', { ...b!.meta, tagline: 't' });
+    expect(JSON.parse((await storage.readText('projects/b/project.json'))!)).not.toHaveProperty('milestones');
+  });
+
+  it('round-trips milestones and unknown keys through load → save', async () => {
+    const storage = new MemoryStorage({
+      'projects/a/project.json': json({ milestones: [{ id: 'v1', name: 'v1', extra: true }], futureField: 1 }),
+    });
+    const project = await loadProject(storage, 'a');
+    await saveProjectMeta(storage, 'a', { ...project!.meta, tagline: 'new' });
+    const stored = JSON.parse((await storage.readText('projects/a/project.json'))!);
+    expect(stored).toMatchObject({ futureField: 1, tagline: 'new', milestones: [{ id: 'v1', name: 'v1', extra: true }] });
+  });
+});

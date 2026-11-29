@@ -38,5 +38,10 @@
     { "id": "admob", "label": "AdMob", "url": "https://admob.google.com/v2/home", "group": "Ads" },
     { "id": "firebase", "label": "Firebase Console", "url": "https://console.firebase.google.com", "group": "Development" },
     { "id": "expo", "label": "Expo", "url": "https://expo.dev", "group": "Development" }
+  ],
+  "milestones": [
+    { "id": "v1.4", "name": "v1.4", "due": "2026-11-10", "released": "2026-11-12" },
+    { "id": "v1.5", "name": "v1.5", "due": "2026-12-18" },
+    { "id": "v2.0", "name": "v2.0 · Seasons" }
   ]
 }
