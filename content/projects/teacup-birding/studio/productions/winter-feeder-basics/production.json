@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "title": "Winter feeder basics",
+  "format": "long",
+  "status": "active",
+  "stage": "script",
+  "created": "2026-11-09",
+  "updated": "2026-11-22",
+  "due": "2026-12-04",
+  "summary": "What to put out in winter, what never to put out, and how to keep a feeder clean. First video of the winter series.",
+  "visual": "winter-feeder",
+  "characters": [
+    "crumb"
+  ],
+  "stages": {
+    "brief": {
+      "state": "done",
+      "checks": [
+        "Question written as one sentence",
+        "Viewer named (who is watching and what they already know)",
+        "Target length agreed",
+        "Footage we already have listed"
+      ]
+    },
+    "research": {
+      "state": "done",
+      "checks": [
+        "Every fact has a source",
+        "Seasonal claims say which region they apply to",
+        "Numbers checked against a second source",
+        "Open questions listed for Ida"
+      ]
+    },
+    "script": {
+      "state": "review",
+      "checks": [
+        "Follows the style guide",
+        "The bird is on screen in the first five seconds",
+        "Reads aloud in the target length"
+      ],
+      "note": "Waiting for Ida: two personal lines marked [IDA] need a yes or a rewrite."
+    }
+  },
+  "assets": [
+    {
+      "id": "a-1",
+      "kind": "footage",
+      "label": "Feeder footage, November mornings",
+      "uri": "~/Videos/teacup-birding/footage/2026-11-feeder/",
+      "size": "22 GB",
+      "note": "Already filmed; still missing a frosty close-up of the water dish."
+    }
+  ],
+  "log": [
+    {
+      "at": "2026-11-09T18:45:00.000Z",
+      "by": "user",
+      "text": "Started the winter series with this one. Due before the first hard frost."
+    },
+    {
+      "at": "2026-11-10T08:10:00.000Z",
+      "by": "agent",
+      "text": "Brief written from the season 2 ideas note. Length target 10 minutes."
+    },
+    {
+      "at": "2026-11-12T16:30:00.000Z",
+      "by": "agent",
+      "text": "Research done. Proposed a lesson: feeding advice differs by region, so we say which region we mean."
+    },
+    {
+      "at": "2026-11-12T20:02:00.000Z",
+      "by": "user",
+      "text": "Accepted the region lesson. Go ahead with the script."
+    },
+    {
+      "at": "2026-11-22T10:48:00.000Z",
+      "by": "agent",
+      "text": "Script ready for approval: about 9 minutes read aloud. Two lines marked [IDA] need confirmation. Not starting the visual plan until the script is approved."
+    }
+  ]
+}

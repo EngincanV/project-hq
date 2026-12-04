@@ -4,7 +4,8 @@
 // loopback port and shows it in a window. Settings live in `settings.json` in the app's data folder instead of
 // `.env.local` (server/config.mjs). Flags:
 //   --dev          serve the Vite dev server with hot reload instead of dist/ (npm run desktop:dev)
-//   --smoke-test   start the server, check /api/health (and the preload), exit 0 or 1 (npm run desktop:smoke)
+//   --smoke-test   start the server, check /api/health, the preload and the stdio MCP server, exit 0 or 1
+//                  (npm run desktop:smoke)
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, screen, session, shell } from 'electron';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -12,6 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createConfigStore } from '../server/config.mjs';
 import { startServer } from '../server/server.mjs';
+import { checkStdioServer } from './mcp-smoke.mjs';
 import { buildMenu } from './menu.mjs';
 import { fixProcessEnv } from './path-env.mjs';
 import { parseGitHubRepo, startUpdates } from './updater.mjs';
@@ -142,6 +144,21 @@ function setUpdateState(state) {
 }
 
 // ---------- server ----------
+/**
+ * How MCP clients (Claude Desktop, Claude Code) start the stdio MCP server of this installation: this app's own
+ * binary as plain Node (`ELECTRON_RUN_AS_NODE=1`; the RunAsNode fuse is left at its default, enabled) with the
+ * entry inside the app (`…/Resources/app.asar/server/mcp/stdio.mjs` when packaged, the source folder in development).
+ * Shown in Settings > Claude (MCP) through GET /api/mcp/config.
+ */
+function mcpStdioLaunch() {
+  return {
+    // An AppImage runs from a new temporary mount each launch; $APPIMAGE is the stable file.
+    command: process.platform === 'linux' && process.env.APPIMAGE ? process.env.APPIMAGE : process.execPath,
+    entry: path.join(app.getAppPath(), 'server', 'mcp', 'stdio.mjs'),
+    env: { ELECTRON_RUN_AS_NODE: '1' },
+  };
+}
+
 async function boot() {
   const fixed = await fixProcessEnv();
   if (fixed) log(`PATH ${fixed.fromShell ? 'from the login shell' : 'with fallback folders'}`);
@@ -149,7 +166,7 @@ async function boot() {
   // Reuse last launch's port when it is free, so the origin (and with it the browser storage: theme, language,
   // drafts) stays the same; otherwise any free port.
   const port = SMOKE ? 0 : config.load().port;
-  running = await startServer({ port, fallbackToRandomPort: true, config, projectDir: PROJECT_DIR, dev: DEV });
+  running = await startServer({ port, fallbackToRandomPort: true, config, projectDir: PROJECT_DIR, dev: DEV, mcpStdio: mcpStdioLaunch() });
   appOrigin = new URL(running.url).origin;
   if (!SMOKE) config.remember({ lastPort: running.port });
   log(`server at ${running.url}${DEV ? ' (Vite dev server)' : ''}`);
@@ -227,7 +244,14 @@ async function smokeTest() {
     app.exit(1);
   }, 60_000);
   let code = 1;
+  /** @type {string | undefined} */
+  let contentRoot;
   try {
+    // A small content repository of our own, so the stdio MCP server (a separate process) has real content to read.
+    contentRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'project-hq-smoke-content-'));
+    fs.mkdirSync(path.join(contentRoot, 'content', 'projects', 'smoke', 'notes'), { recursive: true });
+    fs.writeFileSync(path.join(contentRoot, 'content', 'projects', 'smoke', 'project.json'), JSON.stringify({ schema: 1, name: 'Smoke', type: 'other', status: 'idea' }) + '\n');
+    createConfigStore({ mode: 'desktop', projectDir: PROJECT_DIR, userDataDir: app.getPath('userData') }).save({ root: contentRoot, contentDir: 'content' });
     await boot();
     const res = await fetch(new URL('api/health', running.url));
     const health = await res.json();
@@ -250,14 +274,40 @@ async function smokeTest() {
     } else {
       console.log('[smoke] dist/ not built: skipped the window check (run npm run build first)');
     }
+    await smokeTestMcp(contentRoot);
     code = 0;
   } catch (err) {
     console.error('[smoke] failed:', err instanceof Error ? err.message : err);
   }
   clearTimeout(fail);
   await running?.close().catch(() => {});
+  if (contentRoot) fs.rmSync(contentRoot, { recursive: true, force: true });
   console.log(code === 0 ? '[smoke] passed' : '[smoke] FAILED');
   app.exit(code);
+}
+
+/**
+ * The stdio MCP server, started exactly as Settings > Claude (MCP) shows it: once while the app is not known on a
+ * port (works on the files directly), once after the port is remembered (forwards to this app, one write).
+ * @param {string} contentRoot
+ */
+async function smokeTestMcp(contentRoot) {
+  const res = await fetch(new URL('api/mcp/config', running.url));
+  const body = await res.json();
+  if (!res.ok || !body.enabled || !body.stdio?.command) throw new Error(`unexpected /api/mcp/config: ${res.status}`);
+  const { command, args, env } = body.stdio;
+  if (command !== mcpStdioLaunch().command || env?.ELECTRON_RUN_AS_NODE !== '1' || !args.includes('--user-data-dir')) {
+    throw new Error(`unexpected stdio command: ${JSON.stringify({ command, args, env })}`);
+  }
+  console.log(`[smoke] MCP stdio command: ELECTRON_RUN_AS_NODE=1 ${JSON.stringify(command)} ${args.map((a) => JSON.stringify(a)).join(' ')}`);
+  const direct = await checkStdioServer(body.stdio, { project: 'smoke' });
+  if (direct.mode !== 'direct') throw new Error(`expected the stdio server to work on the files directly, got ${direct.mode}`);
+  console.log(`[smoke] MCP stdio (direct): ${direct.serverName}, ${direct.tools} tools, project_list ok`);
+  createConfigStore({ mode: 'desktop', projectDir: PROJECT_DIR, userDataDir: app.getPath('userData') }).remember({ lastPort: running.port });
+  const proxied = await checkStdioServer(body.stdio, { project: 'smoke', write: { name: 'smoke-check', text: '# Smoke check\n' } });
+  if (proxied.mode !== 'proxy') throw new Error(`expected the stdio server to forward to the running app, got ${proxied.mode}`);
+  if (!fs.existsSync(path.join(contentRoot, 'content', 'projects', 'smoke', 'notes', 'smoke-check.md'))) throw new Error('note_write through the app did not create the note');
+  console.log(`[smoke] MCP stdio (forwarding to the app): ${proxied.tools} tools, note_write ok`);
 }
 
 // ---------- lifecycle ----------
@@ -295,6 +345,8 @@ async function main() {
 }
 
 if (SMOKE) {
+  // Closing the check window must not end the run: the MCP check comes after it.
+  app.on('window-all-closed', () => {});
   void app.whenReady().then(smokeTest);
 } else if (!app.requestSingleInstanceLock()) {
   // Another copy is running: it gets the `second-instance` event and comes to the front.

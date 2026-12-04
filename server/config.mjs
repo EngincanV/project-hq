@@ -7,9 +7,14 @@
 //   not read, so a shell variable can never point the installed app somewhere unexpected.
 //
 // Both modes resolve to the same shape, so the API, the Settings page and the local repository form work the same.
+//
+// The MCP server (server/mcp/) adds two settings: whether it is on (`HQ_MCP` = on | off | read-only; desktop:
+// `"mcp"` in settings.json) and its bearer token (`HQ_MCP_TOKEN`; desktop: `"mcpToken"`), generated on first need
+// and saved in the same file. The Settings page changes the mode through `setMcpMode`.
+import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { DEFAULT_WATCH_INTERVAL_MS, hqRootValue, loadServerConfig, mergeEnvLine, PROJECT_DIR } from './env.mjs';
+import { DEFAULT_WATCH_INTERVAL_MS, hqRootValue, loadServerConfig, mergeEnvLine, parseEnvFile, PROJECT_DIR } from './env.mjs';
 
 export const SETTINGS_FILE = 'settings.json';
 
@@ -32,7 +37,35 @@ export class ConfigError extends Error {
  * @property {number} watchIntervalMs how often the UI polls for outside changes (0 = off)
  * @property {string} file where settings are saved (`.env.local` or `settings.json`)
  * @property {boolean} envOverride web mode: `HQ_ROOT` comes from the environment, so saving cannot change it
+ * @property {McpMode} mcp whether the MCP server answers (`off` = disabled; `read-only` = no write tools)
+ * @property {boolean} mcpEnvOverride web mode: `HQ_MCP` comes from the environment, so saving cannot change it
  */
+
+/** @typedef {'on' | 'off' | 'read-only'} McpMode */
+
+/** The values `setMcpMode` accepts (what the Settings page sends). */
+export const MCP_MODES = /** @type {const} */ (['on', 'read-only', 'off']);
+
+/**
+ * `HQ_MCP` / settings.json `mcp`: `off` (also `false`, `0`, `no`, `disabled`), `read-only`, anything else = `on`.
+ * @param {unknown} raw
+ * @returns {McpMode}
+ */
+export function mcpMode(raw) {
+  if (raw === false) return 'off';
+  const v = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
+  if (['off', 'false', '0', 'no', 'disabled'].includes(v)) return 'off';
+  if (['read-only', 'readonly', 'ro'].includes(v)) return 'read-only';
+  return 'on';
+}
+
+/** A new random MCP bearer token (256 bits, URL-safe). */
+export function newMcpToken() {
+  return randomBytes(32).toString('base64url');
+}
+
+/** A usable stored token: 16 to 200 visible ASCII characters. */
+const isToken = (value) => typeof value === 'string' && /^[\x21-\x7e]{16,200}$/.test(value);
 
 /** @param {unknown} raw */
 function watchInterval(raw) {
@@ -124,14 +157,77 @@ export function createConfigStore({ mode = 'web', projectDir = PROJECT_DIR, user
         // keep the default: a hand-edited bad value must not stop the app from starting
       }
       const port = Number.isInteger(data.lastPort) && data.lastPort > 0 && data.lastPort < 65536 ? data.lastPort : 0;
-      return { mode, root: root || projectDir, contentDir, port, demo: !root, watchIntervalMs: watchInterval(data.watchIntervalMs), file, envOverride: false };
+      return { mode, root: root || projectDir, contentDir, port, demo: !root, watchIntervalMs: watchInterval(data.watchIntervalMs), file, envOverride: false, mcp: mcpMode(data.mcp), mcpEnvOverride: false };
     }
     return {
       mode,
       ...loadServerConfig({ env, projectDir }),
       file,
       envOverride: Boolean(env.HQ_ROOT),
+      mcp: mcpMode(env.HQ_MCP || parseEnvFile(readText(file)).HQ_MCP),
+      mcpEnvOverride: Boolean(env.HQ_MCP),
     };
+  }
+
+  /**
+   * The MCP bearer token. Read fresh on every call (another process, e.g. the stdio MCP server, may have created
+   * it). With `create` (default) a missing token is generated and saved: desktop `settings.json` `mcpToken`, web
+   * `.env.local` `HQ_MCP_TOKEN` (other lines untouched). In web mode `HQ_MCP_TOKEN` in the environment wins.
+   * @param {{ create?: boolean }} [options]
+   * @returns {string | undefined}
+   */
+  function mcpToken({ create = true } = {}) {
+    if (mode === 'desktop') {
+      const data = readJson();
+      if (isToken(data.mcpToken)) return data.mcpToken;
+      if (!create) return undefined;
+      const token = newMcpToken();
+      writeAtomic(file, JSON.stringify({ ...data, mcpToken: token }, null, 2) + '\n');
+      return token;
+    }
+    if (isToken(env.HQ_MCP_TOKEN)) return env.HQ_MCP_TOKEN;
+    const text = readText(file);
+    const stored = parseEnvFile(text).HQ_MCP_TOKEN;
+    if (isToken(stored)) return stored;
+    if (!create) return undefined;
+    const token = newMcpToken();
+    writeAtomic(file, mergeEnvLine(text, 'HQ_MCP_TOKEN', token));
+    return token;
+  }
+
+  /**
+   * Replaces the MCP token with a new random one (clients configured with the old one stop working).
+   * @returns {string}
+   */
+  function regenerateMcpToken() {
+    const token = newMcpToken();
+    if (mode === 'desktop') {
+      writeAtomic(file, JSON.stringify({ ...readJson(), mcpToken: token }, null, 2) + '\n');
+      return token;
+    }
+    if (env.HQ_MCP_TOKEN) throw new ConfigError('HQ_MCP_TOKEN is set in the environment, which wins over .env.local', 'env_override');
+    writeAtomic(file, mergeEnvLine(readText(file), 'HQ_MCP_TOKEN', token));
+    return token;
+  }
+
+  /**
+   * Turns the MCP server on, read-only or off (the Settings page). Desktop: `"mcp"` in settings.json; web: the
+   * `HQ_MCP=` line of `.env.local`, other lines untouched. Takes effect at once: every MCP request reads the mode.
+   * @param {unknown} value one of MCP_MODES
+   * @returns {McpMode}
+   */
+  function setMcpMode(value) {
+    if (typeof value !== 'string' || !MCP_MODES.includes(/** @type {McpMode} */ (value))) {
+      throw new ConfigError(`mode must be one of ${MCP_MODES.join(', ')}`, 'invalid_mcp_mode');
+    }
+    const next = /** @type {McpMode} */ (value);
+    if (mode === 'desktop') {
+      writeAtomic(file, JSON.stringify({ ...readJson(), mcp: next }, null, 2) + '\n');
+      return next;
+    }
+    if (env.HQ_MCP) throw new ConfigError('HQ_MCP is set in the environment, which wins over .env.local', 'env_override');
+    writeAtomic(file, mergeEnvLine(readText(file), 'HQ_MCP', next));
+    return next;
   }
 
   /**
@@ -173,7 +269,7 @@ export function createConfigStore({ mode = 'web', projectDir = PROJECT_DIR, user
     writeAtomic(file, JSON.stringify({ ...readJson(), ...patch }, null, 2) + '\n');
   }
 
-  return { mode, file, load, save, remember };
+  return { mode, file, load, save, remember, mcpToken, regenerateMcpToken, setMcpMode };
 }
 
 /** @typedef {ReturnType<typeof createConfigStore>} ConfigStore */

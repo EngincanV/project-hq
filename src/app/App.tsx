@@ -9,6 +9,7 @@ import { PlannerPage } from '../features/planner/PlannerPage';
 import { RoadmapTab } from '../features/roadmap/RoadmapTab';
 import { SettingsPage } from '../features/settings/SettingsPage';
 import { StoresTab } from '../features/stores/StoresTab';
+import { studioRoutes } from '../features/studio/StudioRoutes';
 import { StorageProvider, useStorageSetup, type Storage } from '../storage';
 import { Spinner, ToastProvider } from '../ui';
 import { NotFound } from './NotFound';
@@ -29,6 +30,7 @@ export function AppRoutes() {
           <Route path="stores" element={<StoresTab />} />
           <Route path="ads" element={<AdsTab />} />
           <Route path="links" element={<LinksTab />} />
+          {studioRoutes()}
         </Route>
         <Route path="plan" element={<PlannerPage />} />
         <Route path="plan/:date" element={<PlannerPage />} />

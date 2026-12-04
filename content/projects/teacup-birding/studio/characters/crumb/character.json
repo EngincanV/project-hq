@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "name": "Crumb",
+  "description": "The channel mascot: a round, hand-drawn little brown bird. Opens the intro and pops up once in the recap. Never used to show real bird behaviour.",
+  "images": [
+    {
+      "file": "crumb-wave.svg",
+      "label": "Wave",
+      "note": "Intro: says hello next to the title."
+    },
+    {
+      "file": "crumb-point.svg",
+      "label": "Point",
+      "note": "Points at a feature on real footage."
+    },
+    {
+      "file": "crumb-think.svg",
+      "label": "Think",
+      "note": "Recap question before the answer."
+    }
+  ],
+  "external": [
+    {
+      "id": "a-1",
+      "kind": "source",
+      "label": "Layered source drawings",
+      "uri": "~/Teacup Birding/drawings/crumb/",
+      "note": "Full-size originals, kept off the repo."
+    },
+    {
+      "id": "a-2",
+      "kind": "animation",
+      "label": "Blink and hop loops",
+      "uri": "https://example.com/teacup-birding/drive/crumb-loops",
+      "size": "180 MB"
+    }
+  ]
+}

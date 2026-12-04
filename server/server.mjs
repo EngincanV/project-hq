@@ -26,6 +26,8 @@ const LOOPBACK = new Set(['127.0.0.1', '::1']);
  * @property {string} [distDir] built app to serve. Default `<projectDir>/dist`
  * @property {boolean} [dev] serve the Vite dev server (hot reload) instead of dist/; needs the dev dependencies
  * @property {boolean} [fallbackToRandomPort] when `port` is taken, use a random free port instead of failing
+ * @property {import('./app.mjs').McpStdioLaunch} [mcpStdio] how MCP clients start the stdio server (the desktop app
+ *   passes its binary and the entry inside app.asar). Default: the Node.js running this server
  */
 
 /**
@@ -56,6 +58,7 @@ export async function startServer(options = {}) {
     port: getPort,
     root: options.root,
     contentDir: options.contentDir,
+    mcpStdio: options.mcpStdio,
     onChange: ({ root, contentDir }) => guard(path.resolve(root, contentDir)),
   });
 

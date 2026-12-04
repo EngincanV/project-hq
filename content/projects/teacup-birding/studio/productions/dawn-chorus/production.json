@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "title": "Why birds sing at dawn",
+  "format": "long",
+  "status": "active",
+  "stage": "research",
+  "created": "2026-11-19",
+  "updated": "2026-11-21",
+  "due": "2027-01-08",
+  "summary": "Why the garden is loudest just before sunrise, and how to listen for three common songs.",
+  "visual": "field-notebook",
+  "characters": [
+    "crumb"
+  ],
+  "stages": {
+    "brief": {
+      "state": "done",
+      "checks": [
+        "Question written as one sentence",
+        "Viewer named (who is watching and what they already know)",
+        "Target length agreed"
+      ]
+    },
+    "research": {
+      "state": "doing",
+      "checks": [
+        "Every fact has a source"
+      ]
+    }
+  },
+  "log": [
+    {
+      "at": "2026-11-19T20:15:00.000Z",
+      "by": "user",
+      "text": "New idea from the spring list. Viewers ask about this every year."
+    },
+    {
+      "at": "2026-11-20T07:55:00.000Z",
+      "by": "agent",
+      "text": "Brief written. We have no dawn recordings yet; listed it as missing footage."
+    },
+    {
+      "at": "2026-11-21T09:30:00.000Z",
+      "by": "agent",
+      "text": "Research started: three explanations found so far, each with a source. Still checking which ones researchers agree on."
+    }
+  ]
+}

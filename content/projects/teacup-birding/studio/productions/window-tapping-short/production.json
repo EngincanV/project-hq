@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "title": "Why a bird taps on your window",
+  "format": "short",
+  "status": "active",
+  "stage": "edit",
+  "created": "2026-11-16",
+  "updated": "2026-11-21",
+  "due": "2026-11-27",
+  "summary": "It is not trying to get in: it sees a rival in the reflection. One question, one answer, under a minute.",
+  "visual": "winter-feeder",
+  "stages": {
+    "brief": {
+      "state": "done",
+      "checks": [
+        "One question, stated in a sentence",
+        "Hook written"
+      ]
+    },
+    "script": {
+      "state": "approved",
+      "checks": [
+        "Works without the long video",
+        "Reads aloud in under 50 seconds",
+        "Ends on the answer"
+      ],
+      "approvedAt": "2026-11-19T17:20:00.000Z"
+    },
+    "edit": {
+      "state": "doing",
+      "checks": [
+        "Bird stays inside the vertical frame"
+      ]
+    }
+  },
+  "assets": [
+    {
+      "id": "a-1",
+      "kind": "footage",
+      "label": "Window clip (filmed from inside)",
+      "uri": "~/Videos/teacup-birding/footage/2026-11-window-tap.mov",
+      "size": "1.4 GB"
+    },
+    {
+      "id": "a-2",
+      "kind": "voiceover",
+      "label": "Narration take 2",
+      "uri": "~/Videos/teacup-birding/window-tapping-short/narration-take-2.wav",
+      "size": "9 MB"
+    }
+  ],
+  "log": [
+    {
+      "at": "2026-11-16T12:40:00.000Z",
+      "by": "user",
+      "text": "A viewer sent this question twice. Short on its own, not cut from a long video."
+    },
+    {
+      "at": "2026-11-18T08:05:00.000Z",
+      "by": "agent",
+      "text": "Script ready for approval: 42 seconds read aloud, ends on the answer."
+    },
+    {
+      "at": "2026-11-19T17:20:00.000Z",
+      "by": "user",
+      "text": "Approved. Keep the line about the sticker on the outside of the glass."
+    },
+    {
+      "at": "2026-11-21T19:10:00.000Z",
+      "by": "agent",
+      "text": "Edit started from the approved script; vertical crop checked. Captions next."
+    }
+  ]
+}

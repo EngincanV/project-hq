@@ -1,5 +1,5 @@
 import { MemoryStorage } from '../storage/memory';
-import { createProject, deleteProject, isProjectColor, loadProject, loadProjects, parseProjectMeta, saveProjectMeta } from './projects';
+import { createProject, defaultModules, deleteProject, isProjectColor, loadProject, loadProjects, parseProjectMeta, saveProjectMeta } from './projects';
 
 const meta = (name: string, extra: Record<string, unknown> = {}) =>
   JSON.stringify({ schema: 1, name, type: 'saas', status: 'idea', ...extra });
@@ -182,5 +182,13 @@ describe('milestones in project.json', () => {
     await saveProjectMeta(storage, 'a', { ...project!.meta, tagline: 'new' });
     const stored = JSON.parse((await storage.readText('projects/a/project.json'))!);
     expect(stored).toMatchObject({ futureField: 1, tagline: 'new', milestones: [{ id: 'v1', name: 'v1', extra: true }] });
+  });
+});
+
+describe('defaultModules', () => {
+  it('turns on Studio for content projects only', () => {
+    expect(defaultModules('content')).toEqual({ studio: true });
+    expect(defaultModules('mobile-game')).toEqual({ stores: true, ads: true });
+    expect(defaultModules('saas')).toEqual({ stores: false, ads: false });
   });
 });

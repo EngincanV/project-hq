@@ -135,3 +135,48 @@ describe('editorRoute', () => {
     expect(editorRoute('projects/kp/notes/sub/x.md')).toBeUndefined();
   });
 });
+
+describe('studio files', () => {
+  it('puts everything under projects/<slug>/studio in the Studio section', () => {
+    expect(describePath('projects/kp/studio/studio.json')).toEqual({ slug: 'kp', section: 'studio', file: 'studio.json' });
+    expect(describePath('projects/kp/studio/characters/host/front.png')).toEqual({
+      slug: 'kp',
+      section: 'studio',
+      file: 'characters/host/front.png',
+    });
+  });
+
+  it('names studio files by what they are', () => {
+    expect(friendlyPath('projects/kp/studio/studio.json', names, en)).toBe('Pebble Quest › Studio › Setup');
+    expect(friendlyPath('projects/kp/studio/instructions.md', names, en)).toBe('Pebble Quest › Studio › Instructions');
+    expect(friendlyPath('projects/kp/studio/context/audience.md', names, en)).toBe('Pebble Quest › Studio › Context › audience.md');
+    expect(friendlyPath('projects/kp/studio/playbooks/edit.md', names, tr)).toBe('Pebble Quest › Studio › Yöntemler › edit.md');
+    expect(friendlyPath('projects/kp/studio/productions/ep-1/script.md', names, en)).toBe(
+      'Pebble Quest › Studio › Productions › ep-1 › script.md',
+    );
+    expect(friendlyPath('projects/kp/studio/visuals/night/visual.json', names, en)).toBe('Pebble Quest › Studio › Visuals › night › visual.json');
+    expect(friendlyPath('projects/kp/studio/notes.txt', names, en)).toBe('Pebble Quest › Studio › notes.txt');
+    expect(friendlyPath('projects/kp/studio/assets/chart.png', names, en)).toBe('Pebble Quest › Studio › Doc images › chart.png');
+    expect(friendlyPath('projects/kp/studio/assets/chart.png', names, tr)).toBe('Pebble Quest › Studio › Belge görselleri › chart.png');
+  });
+
+  it('deep links to the Studio page of a file', () => {
+    expect(editorRoute('projects/kp/studio/studio.json')).toBe('/p/kp/studio/setup');
+    expect(editorRoute('projects/kp/studio/instructions.md')).toBe('/p/kp/studio/instructions');
+    expect(editorRoute('projects/kp/studio/lessons.json')).toBe('/p/kp/studio/lessons');
+    expect(editorRoute('projects/kp/studio/context/audience.md')).toBe('/p/kp/studio/context/audience');
+    expect(editorRoute('projects/kp/studio/playbooks/edit.md')).toBe('/p/kp/studio/playbooks/edit');
+    expect(editorRoute('projects/kp/studio/templates/brief.md')).toBe('/p/kp/studio/templates/brief');
+    expect(editorRoute('projects/kp/studio/characters/host/guide.md')).toBe('/p/kp/studio/characters/host');
+    expect(editorRoute('projects/kp/studio/visuals/night/visual.json')).toBe('/p/kp/studio/visuals/night');
+    expect(editorRoute('projects/kp/studio/productions/ep-1/script.md')).toBe('/p/kp/studio/productions/ep-1');
+    expect(editorRoute('projects/kp/studio/notes.txt')).toBeUndefined();
+    expect(editorRoute('projects/kp/studio/assets/chart.png')).toBeUndefined(); // used by several docs: no single page
+  });
+
+  it('counts studio files in the commit message', () => {
+    const changes = [mod('projects/kp/studio/studio.json'), mod('projects/kp/studio/productions/ep-1/script.md'), mod('projects/kp/roadmap.md')];
+    expect(generateMessage(changes, names, en)).toBe('Update Pebble Quest: roadmap, 2 studio files');
+    expect(generateMessage(changes, names, tr)).toBe('Pebble Quest: yol haritası, 2 studio dosyası güncellendi');
+  });
+});

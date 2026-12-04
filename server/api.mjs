@@ -1,8 +1,9 @@
 // Project HQ local API. Plain Node, zero runtime dependencies.
 // createApiHandler({ root, contentDir }) → connect-style (req, res, next) middleware for /api/*.
-import { createHash } from 'node:crypto';
+// The file layer (path safety, atomic writes, listing) lives in content-fs.mjs and is shared with the MCP server.
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { cleanRelPath, createContentFs, HttpError } from './content-fs.mjs';
 import { git, gitOk, normalizeGitHubUrl, parsePorcelainZ, entriesToChanges } from './git.mjs';
 import { publishSync, pullSync, remoteStatus, SYNC_CODES, SyncError, writeConflictMarkers } from './sync.mjs';
 
@@ -54,7 +55,6 @@ export const CODES = /** @type {const} */ ({
 
 /** Header carrying the SHA-256 (hex) of the file content the client last saw, for `PUT /api/file`. */
 const BASE_HASH_HEADER = 'x-hq-base-hash';
-const sha256 = (data) => createHash('sha256').update(data).digest('hex');
 
 const DEMO_REASON = 'Demo content: publishing is turned off. Run `npm run setup` to use your own content folder.';
 
@@ -63,14 +63,7 @@ export function redactCredentials(text) {
   return String(text).replace(/([a-z][a-z0-9+.-]*:\/\/)[^@\s/]+@/gi, '$1***@');
 }
 
-export class HttpError extends Error {
-  /** @param {number} status @param {string} message @param {string} code */
-  constructor(status, message, code) {
-    super(message);
-    this.status = status;
-    this.code = code;
-  }
-}
+export { cleanRelPath, HttpError };
 
 /** Host header without port, lower-cased. */
 export function hostName(hostHeader) {
@@ -141,30 +134,6 @@ function stripCorsHeaders(res) {
   }
 }
 
-/**
- * Validate a content-relative POSIX path. Returns the cleaned path (no trailing slash).
- * Rejects empty, absolute, backslash, NUL, `.`/`..` segments and dot-files/dot-folders.
- * @param {unknown} p
- * @param {{ allowEmpty?: boolean }} [opts]
- */
-export function cleanRelPath(p, opts = {}) {
-  if (typeof p !== 'string') throw new HttpError(400, 'path required', CODES.invalidPath);
-  let s = p;
-  if (s.endsWith('/')) s = s.slice(0, -1);
-  if (s === '') {
-    if (opts.allowEmpty) return '';
-    throw new HttpError(400, 'path required', CODES.invalidPath);
-  }
-  if (s.length > 1024) throw new HttpError(400, 'path too long', CODES.invalidPath);
-  if (s.includes('\0') || s.includes('\\')) throw new HttpError(400, 'invalid path', CODES.invalidPath);
-  if (s.startsWith('/') || /^[a-zA-Z]:/.test(s) || path.isAbsolute(s)) throw new HttpError(400, 'absolute paths are not allowed', CODES.invalidPath);
-  for (const seg of s.split('/')) {
-    if (seg === '' || seg === '.' || seg === '..') throw new HttpError(400, 'invalid path segment', CODES.invalidPath);
-    if (seg.startsWith('.')) throw new HttpError(400, 'dot-files are not allowed', CODES.invalidPath);
-  }
-  return s;
-}
-
 export function send(res, status, body, headers = {}) {
   const isBuf = Buffer.isBuffer(body);
   const payload = isBuf ? body : body === undefined ? '' : JSON.stringify(body);
@@ -177,7 +146,8 @@ export function send(res, status, body, headers = {}) {
   res.end(payload);
 }
 
-function readBody(req, limit) {
+/** Reads a request body of at most `limit` bytes (413 `too_large` beyond). */
+export function readBody(req, limit) {
   return new Promise((resolve, reject) => {
     const declared = Number(req.headers['content-length']);
     if (Number.isFinite(declared) && declared > limit) {
@@ -220,7 +190,6 @@ export async function readJson(req) {
  * `port`: the port the server is bound to (or a function returning it, for a port chosen at random); when given,
  * the `Host` header must name exactly this port.
  * @param {{ root: string, contentDir?: string, demo?: boolean, watchIntervalMs?: number, port?: number | (() => number | undefined) }} options
- * @returns {(req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse, next?: (err?: unknown) => void) => void}
  */
 export function createApiHandler({ root, contentDir = 'content', demo = false, watchIntervalMs = 0, port }) {
   const rootAbs = path.resolve(root);
@@ -231,118 +200,18 @@ export function createApiHandler({ root, contentDir = 'content', demo = false, w
   /** pathspec for git commands run with cwd = rootAbs */
   const contentSpec = path.relative(rootAbs, contentAbs).split(path.sep).join('/') || '.';
 
+  const cfs = createContentFs({ root: rootAbs, contentDir });
+  const { realContent, resolveEntry, removeEmptyParents, stamp } = cfs;
+  const listFiles = cfs.list;
+
   // Serialise git-touching operations.
   let queue = Promise.resolve();
+  /** @type {<T>(fn: () => T | Promise<T>) => Promise<T>} */
   const serial = (fn) => {
     const run = queue.then(fn, fn);
     queue = run.catch(() => {});
     return run;
   };
-
-  async function realContent() {
-    await fs.mkdir(contentAbs, { recursive: true });
-    return fs.realpath(contentAbs);
-  }
-
-  /** Absolute path for a validated relative path; resolves symlinks of the nearest existing ancestor. */
-  async function resolveSafe(rel) {
-    const real = await realContent();
-    const abs = path.resolve(contentAbs, ...rel.split('/'));
-    let probe = abs;
-    const rest = [];
-    // walk up to the nearest existing ancestor and resolve it
-    for (;;) {
-      try {
-        const r = await fs.realpath(probe);
-        const full = path.join(r, ...rest.reverse());
-        if (full !== real && !full.startsWith(real + path.sep)) throw new HttpError(400, 'path escapes the content folder', CODES.invalidPath);
-        // A symlink must not lead into a dot-folder inside the content folder either (e.g. `.git` when the
-        // content folder is the repo root).
-        if (path.relative(real, full).split(path.sep).some((seg) => seg.startsWith('.') && seg !== '')) {
-          throw new HttpError(400, 'dot-files are not allowed', CODES.invalidPath);
-        }
-        return full;
-      } catch (e) {
-        if (e instanceof HttpError) throw e;
-        if (probe === contentAbs || probe === path.dirname(probe)) throw new HttpError(400, 'invalid path', CODES.invalidPath);
-        rest.push(path.basename(probe));
-        probe = path.dirname(probe);
-      }
-    }
-  }
-
-  /**
-   * Like resolveSafe, but resolves only the parent folder: the result names the entry itself, so writes replace a
-   * symlink instead of writing through it, and deletes remove the link, never its target (or the content root).
-   */
-  async function resolveEntry(rel) {
-    const slash = rel.lastIndexOf('/');
-    const parent = slash === -1 ? await realContent() : await resolveSafe(rel.slice(0, slash));
-    return path.join(parent, rel.slice(slash + 1));
-  }
-
-  async function listFiles(prefix) {
-    const real = await realContent();
-    const out = [];
-    async function walk(dir, rel) {
-      let entries;
-      try {
-        entries = await fs.readdir(dir, { withFileTypes: true });
-      } catch {
-        return;
-      }
-      for (const e of entries) {
-        if (e.name.startsWith('.')) continue;
-        const r = rel ? `${rel}/${e.name}` : e.name;
-        if (e.isDirectory()) await walk(path.join(dir, e.name), r);
-        else if (e.isFile()) out.push(r);
-      }
-    }
-    let start = real;
-    let startRel = '';
-    if (prefix) {
-      start = await resolveSafe(prefix);
-      startRel = prefix;
-      try {
-        const st = await fs.stat(start);
-        if (st.isFile()) return [prefix];
-      } catch {
-        return [];
-      }
-    }
-    await walk(start, startRel);
-    return out.sort();
-  }
-
-  /**
-   * A fingerprint of the content folder (every file's path, size and mtime) plus the git HEAD. It changes when
-   * anything edits the folder, including tools other than this app (an editor, a coding agent, `git pull`).
-   */
-  async function stamp() {
-    const real = await realContent();
-    const files = await listFiles('');
-    const hash = createHash('sha1');
-    const stats = await Promise.all(
-      files.map((rel) => fs.stat(path.join(real, ...rel.split('/'))).then((st) => `${st.size}:${st.mtimeMs}`, () => '-')),
-    );
-    files.forEach((rel, i) => hash.update(`${rel}\0${stats[i]}\n`));
-    const head = await git(rootAbs, ['rev-parse', '--verify', '--quiet', 'HEAD']);
-    hash.update(`HEAD ${head.code === 0 ? head.stdout.trim() : ''}`);
-    return hash.digest('hex');
-  }
-
-  async function removeEmptyParents(absFile) {
-    const real = await realContent();
-    let dir = path.dirname(absFile);
-    while (dir.startsWith(real + path.sep)) {
-      try {
-        await fs.rmdir(dir);
-      } catch {
-        return;
-      }
-      dir = path.dirname(dir);
-    }
-  }
 
   // ---------- git state ----------
   async function repoState() {
@@ -518,21 +387,6 @@ export function createApiHandler({ root, contentDir = 'content', demo = false, w
     }
   }
 
-  /** Refuses a write when the client saw another version of the file than the one on disk now. */
-  async function checkBaseHash(req, abs) {
-    const expected = req.headers[BASE_HASH_HEADER];
-    if (typeof expected !== 'string' || !expected) return;
-    let current = Buffer.alloc(0);
-    try {
-      current = await fs.readFile(abs);
-    } catch {
-      // missing = empty
-    }
-    if (sha256(current) !== expected.trim().toLowerCase()) {
-      throw new HttpError(409, 'The file was changed outside the app since it was loaded', CODES.fileChanged);
-    }
-  }
-
   // ---------- routing ----------
   async function handle(req, res) {
     const url = new URL(req.url || '/', 'http://localhost');
@@ -564,16 +418,9 @@ export function createApiHandler({ root, contentDir = 'content', demo = false, w
       case '/api/file': {
         const rel = cleanRelPath(url.searchParams.get('path'));
         if (method === 'GET' || method === 'HEAD') {
-          const abs = await resolveSafe(rel);
-          let data;
-          try {
-            const st = await fs.stat(abs);
-            if (!st.isFile()) throw new Error('not a file');
-            data = await fs.readFile(abs);
-          } catch {
-            throw new HttpError(404, 'not found', CODES.notFound);
-          }
-          const type = MIME[path.extname(abs).toLowerCase()] ?? 'application/octet-stream';
+          const data = await cfs.read(rel);
+          if (!data) throw new HttpError(404, 'not found', CODES.notFound);
+          const type = MIME[path.extname(rel).toLowerCase()] ?? 'application/octet-stream';
           return send(res, 200, method === 'HEAD' ? Buffer.alloc(0) : data, {
             'Content-Type': type,
             'Content-Security-Policy': "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox",
@@ -583,31 +430,12 @@ export function createApiHandler({ root, contentDir = 'content', demo = false, w
         // in the wrong commit, or be thrown away by `git rebase --abort`.
         if (method === 'PUT') {
           const body = await readBody(req, BODY_LIMIT);
-          await serial(async () => {
-            const abs = await resolveEntry(rel);
-            await checkBaseHash(req, abs);
-            await fs.mkdir(path.dirname(abs), { recursive: true });
-            const tmp = path.join(path.dirname(abs), `.${path.basename(abs)}.${process.pid}.${Date.now()}.tmp`);
-            await fs.writeFile(tmp, body);
-            await fs.rename(tmp, abs);
-          });
+          const baseHash = req.headers[BASE_HASH_HEADER];
+          await serial(() => cfs.write(rel, body, { baseHash: typeof baseHash === 'string' ? baseHash : undefined }));
           return send(res, 200, { ok: true });
         }
         if (method === 'DELETE') {
-          await serial(async () => {
-            const abs = await resolveEntry(rel);
-            if (url.searchParams.get('dir') === '1') await fs.rm(abs, { recursive: true, force: true });
-            else {
-              try {
-                const st = await fs.lstat(abs);
-                if (st.isDirectory()) throw new HttpError(400, 'is a directory (use dir=1)', CODES.isDirectory);
-              } catch (e) {
-                if (e instanceof HttpError) throw e;
-              }
-              await fs.rm(abs, { force: true });
-            }
-            await removeEmptyParents(abs);
-          });
+          await serial(() => cfs.remove(rel, { dir: url.searchParams.get('dir') === '1' }));
           return send(res, 200, { ok: true });
         }
         throw new HttpError(405, 'method not allowed', CODES.methodNotAllowed);
@@ -643,7 +471,7 @@ export function createApiHandler({ root, contentDir = 'content', demo = false, w
     }
   }
 
-  return function apiHandler(req, res, next) {
+  function apiHandler(req, res, next) {
     const pathname = (req.url || '/').split('?')[0];
     if (pathname !== '/api' && !pathname.startsWith('/api/')) {
       if (next) return next();
@@ -656,5 +484,18 @@ export function createApiHandler({ root, contentDir = 'content', demo = false, w
       if (!res.headersSent) send(res, status, { error: redactCredentials(err instanceof Error ? err.message : String(err)), code });
       else res.end();
     });
-  };
+  }
+
+  return Object.assign(apiHandler, {
+    /** The content folder's file layer (shared with the MCP server). */
+    fs: cfs,
+    /** The queue every write and git operation of this folder runs through. */
+    serial,
+    /** Uncommitted changes in the content folder (`git status`), like `GET /api/changes`. */
+    changes: () => serial(async () => getChanges(await repoState())),
+    /** True for the throw-away demo copy. */
+    demo,
+  });
 }
+
+/** @typedef {ReturnType<typeof createApiHandler>} ApiHandler */

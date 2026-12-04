@@ -1,0 +1,199 @@
+/* The Studio shell: section navigation, first-run setup and the shared bits of the sections. */
+.studio {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+/* --- section navigation: a quiet row of pills under the project tabs. It wraps on wide screens (every section
+   stays in view) and becomes one row that scrolls sideways on phones. --- */
+
+.nav {
+  min-width: 0;
+  margin-top: calc(-1 * var(--space-2));
+}
+
+.navList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 600px) {
+  .navList {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    padding-right: var(--space-5);
+    mask-image: linear-gradient(to right, var(--color-text) calc(100% - var(--space-6)), transparent);
+  }
+
+  .navList::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.navLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-full);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+
+.navLink:hover {
+  background: var(--color-bg-muted);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.navActive,
+.navActive:hover {
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: inset 0 0 0 1px var(--color-border-strong);
+}
+
+@media (pointer: coarse) {
+  .navLink {
+    min-height: var(--touch-target);
+  }
+}
+
+/* --- first run --- */
+
+.firstRun {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 760px;
+  margin: var(--space-4) auto;
+  width: 100%;
+}
+
+.firstRunIntro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.firstRunIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-lg);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.firstRunTitle {
+  font-size: var(--text-xl);
+  letter-spacing: var(--tracking-display);
+}
+
+.firstRunText {
+  max-width: var(--measure);
+  color: var(--color-text-muted);
+  line-height: var(--leading-prose);
+}
+
+.kits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.kitsLegend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.kit {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease);
+}
+
+.kit:hover {
+  border-color: var(--color-border-strong);
+}
+
+.kit input {
+  margin-top: 3px;
+  accent-color: var(--color-accent);
+}
+
+.kit:has(input:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
+.kitSelected,
+.kitSelected:hover {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+.kitText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.kitName {
+  font-weight: var(--weight-bold);
+}
+
+.kitDescription {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading);
+}
+
+/* --- shared --- */
+
+.actionLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+.actionLink:hover {
+  background: var(--color-primary-hover);
+  text-decoration: none;
+}

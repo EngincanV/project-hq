@@ -25,6 +25,10 @@ editor or a coding agent such as Claude Code. It runs in your browser or as a de
 - **Planner:** a week and month calendar across all projects that suggests your open roadmap cards as tasks.
 - **Stores and ads:** Google Play, App Store and AdMob ids, status and links.
 - **Links:** quick-launch cards for every console and dashboard.
+- **Studio:** content production for videos, podcasts, newsletters or posts: your own formats and stages, approval
+  gates, checklists, templates, lessons, and the instructions and context an AI assistant reads first.
+- **Claude (MCP):** a built-in MCP server, so Claude Code or Claude Desktop can read and update your projects, notes,
+  roadmap, plan and Studio, while you review and publish.
 - **Publish:** review changes and commit them with your own git.
 - **Live refresh:** changes made by other tools show up within seconds.
 - English and Turkish UI, light and dark themes, works on a phone.
@@ -85,7 +89,7 @@ or SSH key. See [docs/publishing.md](docs/publishing.md) and [docs/ARCHITECTURE.
 ## Usage
 
 - **Projects.** Create a project on the dashboard, then set its type, status, emoji and colour in **Overview**. Turn on
-  the Stores and Ads tabs there when you need them. Drag the cards (or use their grip handle) to reorder them.
+  the Stores, Ads and Studio tabs there when you need them. Drag the cards (or use their grip handle) to reorder them.
 - **Notes.** Write as many Markdown notes per project as you like. Paste or drop images; they are saved next to the
   notes. Notes save automatically.
 - **Roadmap.** Add columns and cards, drag cards between columns and tick them off. Group cards into milestones
@@ -95,17 +99,24 @@ or SSH key. See [docs/publishing.md](docs/publishing.md) and [docs/ARCHITECTURE.
 - **Stores and ads.** Keep package names, bundle ids, status, versions and AdMob ids per project. Project HQ builds the
   listing and console links; it does not call Google or Apple APIs.
 - **Links.** Add quick-launch cards for Play Console, App Store Connect, Firebase, Stripe and anything else.
+- **Studio.** Pick a starter kit (Blank, Video channel, Writing), shape the stages of your formats and mark where you
+  want to approve, then move each production across the board. Heavy media stays outside the repo as links. See
+  [docs/studio.md](docs/studio.md).
 - **Publish.** Press `Mod+Shift+U` to see every unpublished change, discard what you do not want, and publish.
 
 The full tour is in [docs/usage.md](docs/usage.md), and the shortcuts in
 [docs/keyboard-shortcuts.md](docs/keyboard-shortcuts.md).
 
-## Using it with Claude Code
+## Using it with Claude
 
-Because your content is plain files, [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) can update it
-directly: tick a roadmap card when it finishes a feature, turn feedback into cards, or plan your week. The open app
-picks up the changes within seconds, and you review them in the Publish panel. `npm run setup` adds a `CLAUDE.md` that
-teaches agents the file formats. Read the full guide in [docs/claude-code.md](docs/claude-code.md).
+Project HQ has a built-in MCP server. Open **Settings > Claude (MCP)**, copy the command for
+[Claude Code](https://docs.claude.com/en/docs/claude-code/overview) or the block for Claude Desktop, and Claude can
+tick a roadmap card when it finishes a feature, turn feedback into cards, plan your week, or work through a Studio
+production stage by stage. It cannot publish, approve Studio gates or store secrets; you review its changes in the
+Publish panel. It works from source and in the desktop app, not in the PWA. Details in [docs/mcp.md](docs/mcp.md).
+
+Because your content is plain files, any coding agent can also edit it directly; `npm run setup` adds a `CLAUDE.md`
+that teaches agents the file formats. See [docs/claude-code.md](docs/claude-code.md).
 
 ## Sync and conflicts
 
@@ -138,6 +149,8 @@ changes on the remote" with a **Sync now** button. Details: [docs/publishing.md]
 - [Publishing](docs/publishing.md): how commit and push work
 - [Integrations](docs/integrations.md): GitHub, Google Play, App Store, AdMob
 - [Using it on your phone (PWA)](docs/pwa.md)
+- [Studio](docs/studio.md): content production, and moving an existing system into it
+- [MCP server](docs/mcp.md): connecting Claude, tools, safety rules
 - [Using it with Claude Code](docs/claude-code.md)
 - [Content format](docs/content-format.md)
 - [Keyboard shortcuts](docs/keyboard-shortcuts.md)

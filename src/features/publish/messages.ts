@@ -12,6 +12,7 @@ export const publishMessages = defineMessages({
       notes: 'Notlar',
       stores: 'Mağazalar',
       ads: 'Reklamlar',
+      studio: 'Studio',
       images: 'Görseller',
       plan: 'Plan',
       other: 'Diğer',
@@ -19,6 +20,20 @@ export const publishMessages = defineMessages({
     planMonth: (year: number, month: number) =>
       new Intl.DateTimeFormat('tr', { month: 'long', year: 'numeric' }).format(new Date(year, month - 1, 15)),
     otherGroup: 'Diğer',
+    // Parts of a studio path: "Studio › Bağlam › kitle.md"
+    studioKinds: {
+      config: 'Kurulum',
+      instructions: 'Talimatlar',
+      lessons: 'Dersler',
+      context: 'Bağlam',
+      playbook: 'Yöntemler',
+      template: 'Şablonlar',
+      character: 'Karakterler',
+      visual: 'Görsel setler',
+      production: 'Üretimler',
+      asset: 'Belge görselleri',
+      other: 'Diğer',
+    },
     // Commit message pieces: "Pebble Quest: 2 not, yol haritası güncellendi"
     summary: {
       details: 'proje bilgileri',
@@ -26,6 +41,7 @@ export const publishMessages = defineMessages({
       notes: (n: number) => `${n} not`,
       stores: 'mağaza notları',
       ads: 'reklam notları',
+      studio: (n: number) => `${n} studio dosyası`,
       images: (n: number) => `${n} görsel`,
       other: (n: number) => `${n} dosya`,
       plan: (months: string) => `plan (${months})`,
@@ -107,6 +123,7 @@ export const publishMessages = defineMessages({
       notes: 'Notes',
       stores: 'Stores',
       ads: 'Ads',
+      studio: 'Studio',
       images: 'Images',
       plan: 'Plan',
       other: 'Other',
@@ -114,6 +131,20 @@ export const publishMessages = defineMessages({
     planMonth: (year: number, month: number) =>
       new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' }).format(new Date(year, month - 1, 15)),
     otherGroup: 'Other',
+    // Parts of a studio path: "Studio › Context › audience.md"
+    studioKinds: {
+      config: 'Setup',
+      instructions: 'Instructions',
+      lessons: 'Lessons',
+      context: 'Context',
+      playbook: 'Playbooks',
+      template: 'Templates',
+      character: 'Characters',
+      visual: 'Visuals',
+      production: 'Productions',
+      asset: 'Doc images',
+      other: 'Other',
+    },
     // Commit message pieces: "Update Pebble Quest: 2 notes, roadmap"
     summary: {
       details: 'details',
@@ -121,6 +152,7 @@ export const publishMessages = defineMessages({
       notes: (n: number) => `${n} note${n === 1 ? '' : 's'}`,
       stores: 'store notes',
       ads: 'ad notes',
+      studio: (n: number) => `${n} studio file${n === 1 ? '' : 's'}`,
       images: (n: number) => `${n} image${n === 1 ? '' : 's'}`,
       other: (n: number) => `${n} file${n === 1 ? '' : 's'}`,
       plan: (months: string) => `plan (${months})`,

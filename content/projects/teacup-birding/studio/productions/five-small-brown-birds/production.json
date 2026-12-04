@@ -1,0 +1,202 @@
+{
+  "schema": 1,
+  "title": "Five small brown birds, told apart",
+  "format": "long",
+  "status": "done",
+  "stage": "after-publish",
+  "created": "2026-10-05",
+  "updated": "2026-11-16",
+  "due": "2026-11-06",
+  "published": "2026-11-06",
+  "summary": "The five small brown birds people mix up at the feeder, and the one feature that tells each apart.",
+  "visual": "field-notebook",
+  "characters": [
+    "crumb"
+  ],
+  "stages": {
+    "brief": {
+      "state": "done",
+      "checks": [
+        "Question written as one sentence",
+        "Viewer named (who is watching and what they already know)",
+        "Target length agreed",
+        "Footage we already have listed"
+      ]
+    },
+    "research": {
+      "state": "done",
+      "checks": [
+        "Every fact has a source",
+        "Seasonal claims say which region they apply to",
+        "Numbers checked against a second source",
+        "Open questions listed for Ida"
+      ]
+    },
+    "script": {
+      "state": "approved",
+      "checks": [
+        "Follows the style guide",
+        "The bird is on screen in the first five seconds",
+        "Every personal line confirmed by Ida",
+        "Reads aloud in the target length"
+      ],
+      "approvedAt": "2026-10-17T08:40:00.000Z"
+    },
+    "visual-plan": {
+      "state": "done",
+      "checks": [
+        "A shot for every section of the script",
+        "Visual set chosen",
+        "Crumb moments marked (intro and recap only)",
+        "New footage filmed and linked as assets"
+      ]
+    },
+    "voice": {
+      "state": "done",
+      "checks": [
+        "Narration matches the approved script",
+        "No room echo or clipped words",
+        "Audio linked as an asset"
+      ]
+    },
+    "edit": {
+      "state": "done",
+      "checks": [
+        "Visuals follow the plan",
+        "Bird names on screen checked for spelling",
+        "Music under the narration, never over it",
+        "Export linked as an asset"
+      ]
+    },
+    "review": {
+      "state": "approved",
+      "checks": [
+        "Feedback written down with timestamps",
+        "Every change made or answered"
+      ],
+      "note": "Two fixes: slower cut at 4:10, louder narration in the recap.",
+      "approvedAt": "2026-11-03T18:05:00.000Z"
+    },
+    "thumbnail": {
+      "state": "done",
+      "checks": [
+        "One bird, large, facing into the frame",
+        "Reads at phone size",
+        "At most three words of text"
+      ]
+    },
+    "publish": {
+      "state": "done",
+      "checks": [
+        "Metadata final in metadata.md",
+        "Chapters match the edit",
+        "Publish date set",
+        "Video link saved in the deliverables"
+      ]
+    },
+    "after-publish": {
+      "state": "done",
+      "checks": [
+        "Pinned comment posted",
+        "Short published and linked",
+        "Lessons proposed from comments and numbers"
+      ]
+    }
+  },
+  "deliverables": {
+    "main": {
+      "done": true,
+      "url": "https://example.com/teacup-birding/videos/five-small-brown-birds"
+    },
+    "thumbnail": {
+      "done": true,
+      "note": "Version B (single bird) won the first week."
+    },
+    "short": {
+      "done": true,
+      "url": "https://example.com/teacup-birding/shorts/the-cheek-patch"
+    }
+  },
+  "assets": [
+    {
+      "id": "a-1",
+      "kind": "footage",
+      "label": "Feeder footage, October",
+      "uri": "~/Videos/teacup-birding/footage/2026-10-feeder/",
+      "size": "38 GB"
+    },
+    {
+      "id": "a-2",
+      "kind": "voiceover",
+      "label": "Narration, final takes",
+      "uri": "~/Videos/teacup-birding/five-small-brown-birds/narration-final.wav",
+      "size": "410 MB"
+    },
+    {
+      "id": "a-3",
+      "kind": "render",
+      "label": "Final export 1080p",
+      "uri": "https://example.com/teacup-birding/drive/five-small-brown-birds-final",
+      "size": "2.1 GB"
+    },
+    {
+      "id": "a-4",
+      "kind": "thumbnail",
+      "label": "Thumbnail source file",
+      "uri": "~/Videos/teacup-birding/five-small-brown-birds/thumbnail-b/"
+    }
+  ],
+  "links": [
+    {
+      "label": "Published video",
+      "url": "https://example.com/teacup-birding/videos/five-small-brown-birds"
+    }
+  ],
+  "log": [
+    {
+      "at": "2026-10-05T19:12:00.000Z",
+      "by": "user",
+      "text": "Created from the season 1 list. Most asked question in the comments so far."
+    },
+    {
+      "at": "2026-10-08T07:30:00.000Z",
+      "by": "agent",
+      "text": "Research done: 5 species, 14 facts, every one with a source. Two open questions for Ida in research.md."
+    },
+    {
+      "at": "2026-10-15T09:02:00.000Z",
+      "by": "agent",
+      "text": "Script draft ready for approval (9 min read-aloud). Personal lines marked with [IDA]."
+    },
+    {
+      "at": "2026-10-17T08:40:00.000Z",
+      "by": "user",
+      "text": "Script approved. Cut the second wren joke."
+    },
+    {
+      "at": "2026-11-02T21:15:00.000Z",
+      "by": "agent",
+      "text": "Edit exported and linked. Review requested."
+    },
+    {
+      "at": "2026-11-03T18:05:00.000Z",
+      "by": "user",
+      "text": "Approved after two small fixes (4:10 pacing, recap volume)."
+    },
+    {
+      "at": "2026-11-06T08:00:00.000Z",
+      "by": "user",
+      "text": "Published. Short goes out on Tuesday."
+    },
+    {
+      "at": "2026-11-14T10:20:00.000Z",
+      "by": "agent",
+      "text": "First-week numbers added to context/numbers.md. Proposed two lessons (thumbnail, pinned comment)."
+    },
+    {
+      "at": "2026-11-16T12:00:00.000Z",
+      "by": "user",
+      "text": "Accepted both lessons. Closing this one."
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "lessons": [
+    {
+      "id": "l-1",
+      "text": "Get the bird on screen in the first five seconds, before any greeting.",
+      "area": "script",
+      "status": "active",
+      "date": "2026-10-09",
+      "source": "five-small-brown-birds"
+    },
+    {
+      "id": "l-2",
+      "text": "Teach one feature that separates two look-alikes and show it side by side. Viewers remember one feature, not five.",
+      "area": "script",
+      "status": "active",
+      "date": "2026-10-16",
+      "source": "five-small-brown-birds"
+    },
+    {
+      "id": "l-3",
+      "text": "Thumbnails with one bird, large and facing into the frame, do better than group shots.",
+      "area": "packaging",
+      "status": "active",
+      "date": "2026-11-13",
+      "source": "five-small-brown-birds"
+    },
+    {
+      "id": "l-4",
+      "text": "Feeding advice differs by region. Check it against two bird-care sources and say which region it applies to.",
+      "area": "research",
+      "status": "active",
+      "date": "2026-11-12",
+      "source": "winter-feeder-basics"
+    },
+    {
+      "id": "l-5",
+      "text": "Keep Crumb to the intro and one recap moment. More than that pulls attention away from the real birds.",
+      "area": "visual",
+      "status": "active",
+      "date": "2026-10-28",
+      "source": "five-small-brown-birds"
+    },
+    {
+      "id": "l-6",
+      "text": "Record narration in short sections of two or three paragraphs. Long takes made the endings sound tired.",
+      "area": "voice",
+      "status": "active",
+      "date": "2026-10-30",
+      "source": "five-small-brown-birds"
+    },
+    {
+      "id": "l-7",
+      "text": "The pinned comment asks one concrete question (\"Which bird was at your feeder this morning?\"). Open questions got almost no replies.",
+      "area": "publish",
+      "status": "active",
+      "date": "2026-11-14",
+      "source": "five-small-brown-birds"
+    },
+    {
+      "id": "l-8",
+      "text": "Put the bird's name in big letters on the thumbnail.",
+      "area": "packaging",
+      "status": "retired",
+      "date": "2026-09-18"
+    },
+    {
+      "id": "l-9",
+      "text": "Write the region next to every seasonal claim (migration months, nesting months). Comments corrected us twice.",
+      "area": "research",
+      "status": "active",
+      "date": "2026-11-16",
+      "source": "five-small-brown-birds"
+    },
+    {
+      "id": "l-10",
+      "text": "Shorts end on the answer, not on \"watch the full video\". The loop back to the start does the rest.",
+      "area": "short",
+      "status": "proposed",
+      "date": "2026-11-21",
+      "source": "window-tapping-short"
+    },
+    {
+      "id": "l-11",
+      "text": "Get the bird on screen and say the question of the video in the first sentence. In the read-through, a bird with no question felt slow.",
+      "area": "script",
+      "status": "proposed",
+      "date": "2026-11-22",
+      "source": "winter-feeder-basics",
+      "supersedes": "l-1"
+    }
+  ]
+}

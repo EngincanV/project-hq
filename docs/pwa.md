@@ -22,6 +22,11 @@ GitHub token and the offline copy of your notes stay in the browser.
 Your edits are kept as drafts in that browser until you publish. To load changes made elsewhere, use *Refresh* in the
 Publish panel. See [publishing.md](publishing.md#pwa-mode).
 
+[Studio](studio.md) works the same way in the PWA, with the same rules and limits; images you add there are drafts in
+the browser (IndexedDB) until you publish, which is one reason Studio keeps images small. The first time Studio
+measures a project's storage it reads every file of its studio folder once. The [MCP server](mcp.md) is not available
+in the PWA: it runs in the local server.
+
 ## Where to host it
 
 Browsers keep `localStorage` and IndexedDB (where the token and the offline copy of your notes live) per *origin*: scheme

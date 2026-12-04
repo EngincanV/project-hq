@@ -6,6 +6,7 @@ import { useTextFile } from '../../data';
 import { useMessages } from '../../i18n';
 import { useStorage } from '../../storage';
 import { Button, cx, Spinner } from '../../ui';
+import type { ImageChecker, UploadGuard } from './assets';
 import { runFormat, type FormatAction } from './editor/commands';
 import { createEditor, type EditorHandlers, type MarkdownEditor } from './editor/createEditor';
 import { markdownMessages } from './messages';
@@ -30,6 +31,13 @@ export interface MarkdownDocProps {
    * `assets` folder next to the doc.
    */
   assetsDir?: string;
+  /**
+   * Which pasted / dropped / picked images may be stored (type and size). Default: the editor's own rule
+   * (`checkImage`, images up to 10 MB). Features with their own limits (Studio) pass theirs.
+   */
+  checkImage?: ImageChecker;
+  /** An asynchronous rule checked right before an image is stored (Studio: the studio's storage budget). */
+  uploadGuard?: UploadGuard;
   /** Focus the editor once loaded, with the cursor at the end of the text. */
   autoFocus?: boolean;
 }
@@ -55,7 +63,7 @@ export function MarkdownDoc(props: MarkdownDocProps) {
   return <MarkdownDocEditor key={props.path} {...props} />;
 }
 
-function MarkdownDocEditor({ path, placeholder, minHeight = 240, className, assetsDir, autoFocus }: MarkdownDocProps) {
+function MarkdownDocEditor({ path, placeholder, minHeight = 240, className, assetsDir, checkImage, uploadGuard, autoFocus }: MarkdownDocProps) {
   const t = useMessages(markdownMessages);
   const storage = useStorage();
   const file = useTextFile(path);
@@ -71,7 +79,7 @@ function MarkdownDocEditor({ path, placeholder, minHeight = 240, className, asse
   const host = useRef<HTMLDivElement>(null);
   const editor = useRef<MarkdownEditor | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
-  const upload = useImageUpload(path, assetsDir ?? assetsDirFor(path), setInlineError);
+  const upload = useImageUpload(path, assetsDir ?? assetsDirFor(path), setInlineError, checkImage, uploadGuard);
 
   const handlers = useRef<EditorHandlers>({ onChange: () => {}, onImages: () => {} });
   handlers.current = {

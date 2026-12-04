@@ -1,6 +1,6 @@
 // The content data model. See docs/ARCHITECTURE.md, "Content layout".
 
-export type ProjectType = 'mobile-game' | 'mobile-app' | 'web-app' | 'saas' | 'other';
+export type ProjectType = 'mobile-game' | 'mobile-app' | 'web-app' | 'saas' | 'content' | 'other';
 export type ProjectStatus = 'idea' | 'building' | 'live' | 'paused' | 'archived';
 export type StoreStatus = 'not-started' | 'draft' | 'internal-testing' | 'closed-testing'
   | 'open-testing' | 'in-review' | 'live' | 'rejected';
@@ -30,7 +30,7 @@ export interface ProjectMeta {
   emoji?: string;
   color?: string;                       // accent, hex
   order?: number;
-  modules?: { stores?: boolean; ads?: boolean };   // which optional tabs show
+  modules?: { stores?: boolean; ads?: boolean; studio?: boolean };   // which optional tabs show
   repos?: { label: string; url: string }[];
   web?: { url?: string };
   stores?: { android?: StoreListing; ios?: StoreListing };
@@ -45,7 +45,7 @@ export interface Project {
   meta: ProjectMeta;
 }
 
-export const PROJECT_TYPES: readonly ProjectType[] = ['mobile-game', 'mobile-app', 'web-app', 'saas', 'other'];
+export const PROJECT_TYPES: readonly ProjectType[] = ['mobile-game', 'mobile-app', 'web-app', 'saas', 'content', 'other'];
 export const PROJECT_STATUSES: readonly ProjectStatus[] = ['idea', 'building', 'live', 'paused', 'archived'];
 export const STORE_STATUSES: readonly StoreStatus[] = [
   'not-started', 'draft', 'internal-testing', 'closed-testing', 'open-testing', 'in-review', 'live', 'rejected',

@@ -1,7 +1,8 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 
-// Two projects: browser code under src/ runs in jsdom; the local API (server/) and scripts/ run in Node.
+// Three projects: browser code under src/ runs in jsdom; the local API (server/) and scripts/ run in Node; the
+// shared model (shared/, imported by both) runs in Node too, where a stray DOM API would fail.
 export default defineConfig({
   plugins: [react()],
   test: {
@@ -23,6 +24,14 @@ export default defineConfig({
           environment: 'node',
           include: ['server/**/*.test.mjs', 'scripts/**/*.test.mjs', 'electron/**/*.test.mjs'],
           testTimeout: 30_000,
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'shared',
+          environment: 'node',
+          include: ['shared/**/*.test.{ts,mjs}'],
         },
       },
     ],

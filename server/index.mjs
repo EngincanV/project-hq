@@ -10,7 +10,7 @@ import { startServer } from './server.mjs';
 
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) {
-  console.log('Usage: npm start [-- --open]\n\n  --open   open the app in the default browser\n\nEnv / .env.local: HQ_ROOT, HQ_CONTENT_DIR, PORT, HQ_WATCH_INTERVAL_MS (see .env.example)');
+  console.log('Usage: npm start [-- --open]\n\n  --open   open the app in the default browser\n\nEnv / .env.local: HQ_ROOT, HQ_CONTENT_DIR, PORT, HQ_WATCH_INTERVAL_MS, HQ_MCP, HQ_MCP_TOKEN (see .env.example)');
   process.exit(0);
 }
 

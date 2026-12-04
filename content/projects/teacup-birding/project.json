@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "name": "Teacup Birding",
+  "tagline": "Ten-minute videos about the birds outside your window",
+  "type": "content",
+  "status": "live",
+  "emoji": "🪶",
+  "color": "#d97706",
+  "order": 4,
+  "modules": { "stores": false, "ads": false, "studio": true },
+  "links": [
+    { "id": "channel", "label": "Channel page", "url": "https://example.com/teacup-birding", "group": "Channel" },
+    { "id": "channel-stats", "label": "Channel stats", "url": "https://example.com/teacup-birding/stats", "group": "Channel" },
+    { "id": "newsletter", "label": "Feeder letter (newsletter)", "url": "https://example.com/teacup-birding/letter", "group": "Community" }
+  ],
+  "milestones": [
+    { "id": "season-1", "name": "Season 1 · Garden basics", "due": "2026-10-31", "released": "2026-11-06" },
+    { "id": "winter-series", "name": "Winter feeder series", "due": "2026-12-19" },
+    { "id": "spring-series", "name": "Spring · Nests and song", "due": "2027-03-20" }
+  ]
+}

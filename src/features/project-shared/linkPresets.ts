@@ -36,6 +36,7 @@ export const PRESETS_BY_TYPE: Record<ProjectType, readonly string[]> = {
   'mobile-app': ['play-console', 'app-store-connect', 'firebase'],
   'web-app': ['google-analytics', 'search-console'],
   saas: ['google-analytics', 'search-console', 'stripe'],
+  content: [],
   other: [],
 };
 

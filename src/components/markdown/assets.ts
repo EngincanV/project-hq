@@ -33,7 +33,26 @@ export function imageMimeFor(path: string): string | null {
   return MIME_BY_EXT[extensionOf(path)] ?? null;
 }
 
-export type ImageCheck = { ok: true; ext: string } | { ok: false; reason: 'type' | 'size' };
+/** A failed size check may name the limit it broke (bytes); without it the message names MAX_IMAGE_BYTES. */
+export type ImageCheck = { ok: true; ext: string } | { ok: false; reason: 'type' } | { ok: false; reason: 'size'; maxBytes?: number };
+
+/**
+ * An extra, asynchronous upload rule (e.g. a storage budget): `allow` runs after the type and size check, right
+ * before a file is stored, and either refuses it with a message to show or lets it through (optionally with a
+ * warning to show); `stored` is told about every file written.
+ */
+export interface UploadGuard {
+  allow(file: { name: string; size: number }): Promise<{ ok: true; warning?: string } | { ok: false; message: string }>;
+  stored?(path: string, size: number): void;
+}
+
+/** An upload rule: checks one file before it is stored. The default is `checkImage`. */
+export type ImageChecker = (file: { name: string; type: string; size: number }) => ImageCheck;
+
+/** "10 MB", "1 MB", "1.5 MB" for a byte limit. */
+export function formatLimit(bytes: number): string {
+  return `${Math.round((bytes / (1024 * 1024)) * 10) / 10} MB`;
+}
 
 /** Checks type (by MIME, falling back to the file extension) and size. */
 export function checkImage(file: { name: string; type: string; size: number }): ImageCheck {
