@@ -182,6 +182,7 @@ export function OverviewEditForm({ project, onDone }: OverviewEditFormProps) {
         <legend className={styles.legend}>{t.modules}</legend>
         <Switch label={t.moduleStores} checked={form.stores} onChange={(v) => set('stores', v)} />
         <Switch label={t.moduleAds} checked={form.ads} onChange={(v) => set('ads', v)} />
+        <Switch label={t.moduleStudio} checked={form.studio} onChange={(v) => set('studio', v)} />
         <p className={styles.hint}>{t.modulesHint}</p>
       </fieldset>
 

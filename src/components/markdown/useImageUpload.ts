@@ -4,7 +4,16 @@ import type { EditorView } from '@codemirror/view';
 import { useStorage } from '../../storage';
 import { useMessages } from '../../i18n';
 import { useToast, type ToastApi } from '../../ui';
-import { altTextFor, assetBaseName, checkImage, uniqueAssetName } from './assets';
+import {
+  altTextFor,
+  assetBaseName,
+  checkImage as defaultCheck,
+  formatLimit,
+  MAX_IMAGE_BYTES,
+  uniqueAssetName,
+  type ImageChecker,
+  type UploadGuard,
+} from './assets';
 import { hideUpload, showUpload, uploadPosition } from './editor/uploadPlaceholders';
 import { imageMarkdown } from './format';
 import { markdownMessages } from './messages';
@@ -25,14 +34,23 @@ function useOptionalToast(): ToastApi | null {
 
 /**
  * Returns `upload(view, files, pos)`. Errors are shown as toasts (or passed to `onError` when there is no
- * ToastProvider).
+ * ToastProvider). `checkImage` decides which files may be stored (default: the editor's 10 MB image rule), `guard`
+ * adds an asynchronous rule on top (see UploadGuard).
  */
-export function useImageUpload(docPath: string, assetsDir: string, onError: (message: string) => void) {
+export function useImageUpload(
+  docPath: string,
+  assetsDir: string,
+  onError: (message: string) => void,
+  checkImage: ImageChecker = defaultCheck,
+  guard?: UploadGuard,
+) {
   const storage = useStorage();
   const t = useMessages(markdownMessages);
   const toast = useOptionalToast();
   const report = useRef<(message: string) => void>(onError);
   report.current = (message) => (toast ? toast.show(message, 'error') : onError(message));
+  const warn = useRef<(message: string) => void>(onError);
+  warn.current = (message) => (toast ? toast.show(message, 'info', 8000) : onError(message));
 
   return useCallback(
     async (view: EditorView, files: File[], pos: number) => {
@@ -40,8 +58,25 @@ export function useImageUpload(docPath: string, assetsDir: string, onError: (mes
       for (const file of files) {
         const check = checkImage(file);
         if (!check.ok) {
-          report.current(check.reason === 'size' ? t.imageTooBig(file.name) : t.imageBadType(file.name));
+          report.current(
+            check.reason === 'size'
+              ? t.imageTooBig(file.name, formatLimit(check.maxBytes ?? MAX_IMAGE_BYTES))
+              : t.imageBadType(file.name),
+          );
           continue;
+        }
+        if (guard) {
+          try {
+            const allowed = await guard.allow(file);
+            if (!allowed.ok) {
+              report.current(allowed.message);
+              continue;
+            }
+            if (allowed.warning) warn.current(allowed.warning);
+          } catch (err) {
+            report.current(t.imageFailed(file.name, err instanceof Error ? err.message : String(err)));
+            continue;
+          }
         }
         const id = `upload-${++uploadCount}`;
         showUpload(view, id, pos, t.uploading(file.name));
@@ -51,7 +86,9 @@ export function useImageUpload(docPath: string, assetsDir: string, onError: (mes
           reserved.add(name);
           taken.push(name);
           const assetPath = `${assetsDir}/${name}`;
-          await storage.writeBytes(assetPath, new Uint8Array(await file.arrayBuffer()));
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          await storage.writeBytes(assetPath, bytes);
+          guard?.stored?.(assetPath, bytes.byteLength);
           const src = encodePath(relativePath(dirname(docPath), assetPath));
           if (!view.dom.isConnected) continue; // the editor went away while writing; the file is stored anyway
           const at = uploadPosition(view.state, id) ?? view.state.selection.main.head;
@@ -74,6 +111,6 @@ export function useImageUpload(docPath: string, assetsDir: string, onError: (mes
         }
       }
     },
-    [storage, docPath, assetsDir, t],
+    [storage, docPath, assetsDir, checkImage, guard, t],
   );
 }

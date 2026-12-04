@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { FileText, Map as MapIcon, Megaphone, Store } from 'lucide-react';
+import { Clapperboard, FileText, Map as MapIcon, Megaphone, Store } from 'lucide-react';
 import { STATUS_TONE } from '../../app/projectStatus';
 import { dataMessages, type Project } from '../../data';
 import { useMessages } from '../../i18n';
@@ -15,6 +15,9 @@ import { OverviewMilestones } from './OverviewMilestones';
 import styles from './OverviewTab.module.css';
 
 const QUICK_LINKS = 4;
+
+// Studio (and its model) is a separate chunk; the summary line loads it only for projects that use Studio.
+const StudioSummary = lazy(async () => ({ default: (await import('../studio/StudioSummary')).StudioSummary }));
 
 /** Read-only "at a glance" view of a project. */
 export function OverviewSummary({ project }: { project: Project }) {
@@ -68,6 +71,13 @@ export function OverviewSummary({ project }: { project: Project }) {
               )}
             </Fact>
           )}
+          {meta.modules?.studio && (
+            <Fact term={t.studio}>
+              <Suspense fallback={null}>
+                <StudioSummary slug={slug} labels={{ notSetUp: t.studioNotSetUp, active: t.studioActive }} />
+              </Suspense>
+            </Fact>
+          )}
           <Fact term={t.progress}>
             {/* Roadmap-wide here: the milestones section below shows each milestone. */}
             <RoadmapProgressBar slug={slug} milestones={[]} className={styles.progress} />
@@ -103,6 +113,7 @@ export function OverviewSummary({ project }: { project: Project }) {
           <Shortcut to={`${base}/roadmap`} icon={<MapIcon size={16} />} label={t.openRoadmap} />
           {meta.modules?.stores && <Shortcut to={`${base}/stores`} icon={<Store size={16} />} label={t.openStores} />}
           {meta.modules?.ads && <Shortcut to={`${base}/ads`} icon={<Megaphone size={16} />} label={t.openAds} />}
+          {meta.modules?.studio && <Shortcut to={`${base}/studio`} icon={<Clapperboard size={16} />} label={t.openStudio} />}
         </nav>
       </section>
 

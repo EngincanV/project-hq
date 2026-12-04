@@ -18,6 +18,7 @@ content/
     stores/ios.md       App Store notes
     ads/admob.md        AdMob notes (ad units, experiments)
     assets/<file>       images, linked from Markdown with relative paths (../assets/x.png)
+    studio/             Studio: content production (see "Studio" below)
   plan/<YYYY-MM>.md     planner, one file per month
 ```
 
@@ -77,10 +78,10 @@ between the two (no ids), so keep the titles identical. Ticking a plan item does
   "schema": 1,                       // always 1
   "name": "Pebble Quest",
   "tagline": "A cozy puzzle game",   // optional
-  "type": "mobile-game",             // mobile-game | mobile-app | web-app | saas | other
+  "type": "mobile-game",             // mobile-game | mobile-app | web-app | saas | content | other
   "status": "live",                  // idea | building | live | paused | archived
   "emoji": "🪨", "color": "#10b981", // optional; color must be a hex value
-  "modules": { "stores": true, "ads": true },
+  "modules": { "stores": true, "ads": true },   // "studio": true shows the Studio tab
   "repos": [{ "label": "App", "url": "https://github.com/<owner>/<repo>" }],
   "stores": {
     "android": { "enabled": true, "appId": "com.example.app", "status": "live", "version": "1.4.0" },
@@ -103,6 +104,57 @@ cards in roadmap.md.
 
 Store `status` is one of `not-started`, `draft`, `internal-testing`, `closed-testing`, `open-testing`, `in-review`,
 `live`, `rejected`. Keep unknown keys: the app preserves them. Write valid JSON (no comments) with 2-space indentation.
+
+## Studio
+
+A project with `"modules": { "studio": true }` has a content-production system in `projects/<slug>/studio/`:
+
+```
+studio.json                        formats (pipelines of stages), pinned context docs, agentGuidance
+instructions.md                    standing brief for you: read it first
+context/<name>.md                  knowledge: profile, style guide, process...
+playbooks/<name>.md                step-by-step procedures for a stage
+templates/<name>.md                artefact skeletons ({{title}}, {{date}}, {{format}}, {{slug}})
+lessons.json                       rules learned from past productions
+assets/<file>                      small images used by the docs above
+characters/<id>/character.json     character set (+ guide.md, small images)
+visuals/<id>/visual.json           visual set: palette, fonts (+ guide.md, small images)
+productions/<id>/production.json   one piece of content (+ its artefacts: brief.md, script.md..., assets/ images)
+```
+
+Names and ids are slugs (`[a-z0-9][a-z0-9-]*`, at most 60 characters). Before working on a production, read
+`instructions.md`, the `pinned` context docs in order (later ones win), the `active` lessons (proposed and retired
+ones are not rules) and the playbook of the current stage. All JSON files have `"schema": 1`; keep unknown keys.
+
+- `studio.json`: `formats[]` of `{ id, name, description?, stages[], artifacts[], deliverables[] }`; a stage is
+  `{ id, name, description?, gate?, playbook?, checklist?[] }`; an artefact is `{ file, title, template?, stage? }`; a
+  deliverable is `{ id, name, spec? }`. `pinned` lists context doc names; `agentGuidance` is `"open"` or absent/locked.
+- `production.json`: `title`, `format` (a format id), `status` (`active | paused | done | archived`), `stage` (current
+  stage id), `created` / `updated` / `due` / `published` (`YYYY-MM-DD`), `summary?`, `visual?` (a visual set id),
+  `characters?` (character set ids), `stages: { <stageId>: { state, checks?, note?, approvedAt? } }` with `state` one
+  of `todo | doing | review | approved | done | skipped` and `checks` the **texts** of the ticked checklist items
+  (copy the item text exactly), `deliverables: { <id>: { done?, url?, note? } }`, `assets[]` of
+  `{ id, kind, label, uri, size?, note? }`, `links[]` of `{ label, url }`, and `log[]` of
+  `{ at (ISO time), by: "user" | "agent", text }`, newest last, at most 200 entries.
+- `lessons.json`: `lessons[]` of `{ id: "l-<n>", text, area?, status: proposed | active | retired, date, source?,
+  supersedes? }`.
+
+Gate rule: a stage with `"gate": true` needs a person's approval. Agents never set `approved`, never skip a gated
+stage, never change a stage that is `approved` (or a gated stage that is `skipped`), and never set the production's
+`status` to `done` while a gated stage is not approved; set the gated stage to `review`, say in the log what to look
+at, and stop. No later stage may start while an earlier gated stage is not approved. Do not remove a gate, turn it off
+or move stages across it in `studio.json`; only the user changes gates. Lessons you add are always `proposed`; the
+user activates or retires them. Unless `studio.json` has `"agentGuidance": "open"`, do not change `instructions.md`,
+the pinned context docs or `pinned`: tell the user what to change, or propose a lesson. Never change `agentGuidance`.
+
+Limits (everything is pushed to GitHub): text files (`.md .txt .json .csv .tsv .srt .vtt .html .css .js .svg`) up to
+1 MB, images (`.png .jpg .jpeg .webp .gif .avif`) up to 5 MB and `.svg` up to 1 MB (no scripts or external
+references). Never store video, audio, archives or other heavy files: add an entry to the production's `assets` with
+a path or URL instead (never a `data:` URL).
+
+When Project HQ's MCP server is connected, prefer its typed tools (`studio_overview`, `studio_production_get`,
+`studio_stage_update`...) over editing these files by hand: they enforce the gate rule, the guidance lock and the
+limits for you. Without it, nothing checks your edits, so follow these rules exactly.
 
 ## Rules for agents
 

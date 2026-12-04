@@ -22,6 +22,7 @@ export const dataMessages = defineMessages<DataMessages>({
       'mobile-app': 'Mobil uygulama',
       'web-app': 'Web uygulaması',
       saas: 'SaaS',
+      content: 'İçerik / kanal',
       other: 'Diğer',
     },
     projectStatus: {
@@ -56,6 +57,7 @@ export const dataMessages = defineMessages<DataMessages>({
       'mobile-app': 'Mobile app',
       'web-app': 'Web app',
       saas: 'SaaS',
+      content: 'Content / channel',
       other: 'Other',
     },
     projectStatus: {

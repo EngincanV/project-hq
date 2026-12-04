@@ -203,4 +203,43 @@ describe('MarkdownDoc', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(/notes\.pdf/);
     expect(await storage.list('projects/a/assets')).toEqual([]);
   });
+
+  it('applies the image rule and folder a caller passes, naming its limit', async () => {
+    const storage = new MemoryStorage({ [PATH]: '' });
+    const checkImage = (f: { size: number }) => (f.size > 3 ? { ok: false as const, reason: 'size' as const, maxBytes: 1024 * 1024 } : { ok: true as const, ext: 'png' });
+    const { container } = render(
+      <StorageProvider storage={storage}>
+        <MarkdownDoc path={PATH} assetsDir="projects/a/studio/assets" checkImage={checkImage} />
+      </StorageProvider>,
+    );
+    const view = await getView(container);
+    const input = container.querySelector<HTMLInputElement>('input[type="file"]')!;
+    fireEvent.change(input, { target: { files: [new File([new Uint8Array(4)], 'big.png', { type: 'image/png' })] } });
+    expect(await screen.findByRole('alert')).toHaveTextContent('big.png is larger than 1 MB and was not added.');
+    fireEvent.change(input, { target: { files: [new File([new Uint8Array(2)], 'ok.png', { type: 'image/png' })] } });
+    await waitFor(() => expect(view.state.doc.toString()).toBe('![ok](../studio/assets/ok.png)\n'));
+    expect(await storage.readBytes('projects/a/studio/assets/ok.png')).toEqual(new Uint8Array(2));
+  });
+
+  it('asks an upload guard before storing, shows its refusal or warning and tells it what was stored', async () => {
+    const storage = new MemoryStorage({ [PATH]: '' });
+    const stored: [string, number][] = [];
+    const guard = {
+      allow: async (f: { name: string }) => (f.name === 'no.png' ? { ok: false as const, message: 'Over the budget: link it instead.' } : { ok: true as const }),
+      stored: (path: string, size: number) => void stored.push([path, size]),
+    };
+    const { container } = render(
+      <StorageProvider storage={storage}>
+        <MarkdownDoc path={PATH} assetsDir="projects/a/studio/assets" uploadGuard={guard} />
+      </StorageProvider>,
+    );
+    const view = await getView(container);
+    const input = container.querySelector<HTMLInputElement>('input[type="file"]')!;
+    fireEvent.change(input, { target: { files: [new File([new Uint8Array(2)], 'no.png', { type: 'image/png' })] } });
+    expect(await screen.findByRole('alert')).toHaveTextContent('Over the budget: link it instead.');
+    expect(await storage.readBytes('projects/a/studio/assets/no.png')).toBeNull();
+    fireEvent.change(input, { target: { files: [new File([new Uint8Array(3)], 'yes.png', { type: 'image/png' })] } });
+    await waitFor(() => expect(view.state.doc.toString()).toBe('![yes](../studio/assets/yes.png)\n'));
+    expect(stored).toEqual([['projects/a/studio/assets/yes.png', 3]]);
+  });
 });

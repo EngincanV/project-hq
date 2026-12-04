@@ -15,8 +15,9 @@
     "resolveJsonModule": true,
     "allowImportingTsExtensions": false,
     "skipLibCheck": true,
+    "allowJs": true,
     "noEmit": true,
     "types": ["vite/client", "node", "vitest/globals", "@testing-library/jest-dom/vitest", "vite-plugin-pwa/client"]
   },
-  "include": ["src", "server/**/*.ts", "server/**/*.d.mts", "vite.config.ts", "vitest.config.ts"]
+  "include": ["src", "shared", "server/**/*.ts", "server/**/*.d.mts", "vite.config.ts", "vitest.config.ts"]
 }

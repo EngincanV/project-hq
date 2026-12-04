@@ -59,7 +59,11 @@ export function Preview({ source, docPath, onToggleTask, minHeight, className }:
         );
         urls.current.set(path, url);
       }
-      void url.then((u) => {
+      const load = url;
+      void load.then((u) => {
+        // A load the cache no longer holds was revoked (React StrictMode runs the cleanup above once on mount, and
+        // the old and new loads can finish in either order): only the current one may set the image.
+        if (urls.current.get(path) !== load) return;
         if (u) img.src = u;
         else {
           img.classList.add(styles.missing);

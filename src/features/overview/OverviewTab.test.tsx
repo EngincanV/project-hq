@@ -102,6 +102,25 @@ describe('OverviewTab', () => {
     });
     expect(saved).not.toHaveProperty('order');
     expect(saved.web).not.toHaveProperty('url');
+    // Studio was never turned on, so the file does not gain a studio key.
+    expect(saved.modules).toEqual({ stores: true, ads: true });
+  });
+
+  it('turns the Studio tab on and shows it in the summary', async () => {
+    const user = userEvent.setup();
+    const { storage } = renderAt('/p/game', files());
+    await user.click(await screen.findByRole('button', { name: 'Edit project' }));
+    const form = screen.getByRole('form', { name: 'Edit project' });
+    await user.click(within(form).getByRole('switch', { name: 'Studio (content production)' }));
+    await user.click(within(form).getByRole('button', { name: 'Save' }));
+    await waitFor(async () => expect((await readMeta(storage, 'game')).modules).toEqual({ stores: true, ads: false, studio: true }));
+
+    expect(await screen.findByRole('link', { name: 'Not set up yet' })).toHaveAttribute('href', '/p/game/studio');
+    expect(within(screen.getByRole('navigation', { name: 'Project tabs' })).getByRole('link', { name: 'Studio' })).toBeInTheDocument();
+    expect(within(screen.getByRole('navigation', { name: 'Shortcuts' })).getByRole('link', { name: 'Studio' })).toHaveAttribute(
+      'href',
+      '/p/game/studio',
+    );
   });
 
   it('deletes the project only after typing its name', async () => {

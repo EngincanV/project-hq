@@ -14,7 +14,9 @@ Every edit you make is saved right away. **Publish** turns those saved edits int
 ## The Publish panel
 
 Open it with `Mod+Shift+U`. It lists every unpublished change, suggests a commit message, and lets you discard changes
-one by one.
+one by one. Changes are grouped by project and section; [Studio](studio.md) files appear under **Studio** with their
+kind (Setup, Instructions, Context, Productions...) and link to the Studio page that edits them. Changes made by an AI
+assistant through the [MCP server](mcp.md) are ordinary changes here: nothing is published until you publish.
 
 ## Local mode, step by step
 

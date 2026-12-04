@@ -1,8 +1,8 @@
 {
   "name": "project-hq",
   "private": true,
-  "version": "0.4.0",
-  "description": "A minimal, local-first headquarters for your side projects: notes, roadmap, planner, store and ads tracking, quick links. Content is plain Markdown in your own git repo.",
+  "version": "0.5.0",
+  "description": "A minimal, local-first headquarters for your side projects: notes, roadmap, planner, store and ads tracking, quick links, content production (Studio) and a built-in MCP server. Content is plain Markdown in your own git repo.",
   "author": "Engincan Veske",
   "homepage": "https://github.com/EngincanV/project-hq#readme",
   "license": "MIT",
@@ -24,7 +24,11 @@
     "admob",
     "pwa",
     "git",
-    "local-first"
+    "local-first",
+    "content-production",
+    "content-pipeline",
+    "mcp",
+    "model-context-protocol"
   ],
   "engines": {
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
@@ -35,6 +39,7 @@
     "dev": "vite",
     "start": "node server/index.mjs",
     "setup": "node scripts/setup.mjs",
+    "mcp": "node server/mcp/stdio.mjs",
     "build": "tsc --noEmit -p tsconfig.json && vite build",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",

@@ -1,0 +1,637 @@
+/* The production page: a main column (header, next step, stages, files) and a side column of smaller panels.
+   Panels are the same light cards as the overview; stages are rows inside one card. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  align-self: flex-start;
+  min-height: var(--control-height);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.back:hover {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.main,
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.panel,
+.sidePanel,
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  min-width: 0;
+}
+
+.sidePanel {
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+@media (max-width: 560px) {
+  .panel,
+  .header {
+    padding: var(--space-4);
+  }
+}
+
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.panelTitle {
+  font-size: var(--text-md);
+}
+
+.subTitle {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading);
+}
+
+.plainList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* --- header --- */
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--text-xl);
+  letter-spacing: var(--tracking-display);
+  overflow-wrap: anywhere;
+}
+
+.titleEdit {
+  flex: 1;
+  min-width: 0;
+}
+
+.titleEdit input {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+}
+
+.formatLine {
+  margin-top: calc(-1 * var(--space-3));
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.fieldsRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: var(--space-3);
+}
+
+.headerActions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: calc(-1 * var(--space-2));
+}
+
+.dangerText {
+  color: var(--color-danger);
+}
+
+/* --- next step --- */
+
+.nextStep {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-info-soft);
+  color: var(--color-text);
+}
+
+.nextStep[data-waiting] {
+  background: var(--color-warning-soft);
+}
+
+.nextText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  flex: 1 1 280px;
+}
+
+.nextLabel {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.nextMeta {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+/* --- stages --- */
+
+.stages {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-2);
+  border-top: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.stage:first-child {
+  border-top: 0;
+}
+
+.stageNext {
+  background: var(--color-bg-subtle);
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}
+
+.stageHead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.stageIndex {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-muted);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.stage[data-state='done'] .stageIndex,
+.stage[data-state='approved'] .stageIndex {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.stage[data-state='doing'] .stageIndex {
+  background: var(--color-info-soft);
+  color: var(--color-info);
+}
+
+.stage[data-state='review'] .stageIndex {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.stage[data-state='skipped'] .stageName {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+
+.stageTitleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  flex: 1;
+  min-width: 0;
+}
+
+.stageName {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  line-height: 26px;
+  overflow-wrap: anywhere;
+}
+
+.stageBadges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.currentMark {
+  color: var(--color-accent);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+}
+
+.stageMeta {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.chevron {
+  transition: transform var(--duration-fast) var(--ease);
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.waiting {
+  padding-left: calc(26px + var(--space-3));
+  color: var(--color-warning);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+}
+
+.stageActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-left: calc(26px + var(--space-3));
+}
+
+.stageBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-2) 0 var(--space-1) calc(26px + var(--space-3));
+}
+
+.stageDescription {
+  max-width: var(--measure);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading);
+}
+
+.playbookLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  align-self: flex-start;
+  font-size: var(--text-sm);
+}
+
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-height: 28px;
+  padding: var(--space-1) 0;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.check input {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+.check:has(input:checked) > span {
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 560px) {
+  .waiting,
+  .stageActions,
+  .stageBody {
+    padding-left: 0;
+  }
+}
+
+/* --- files --- */
+
+.artifactPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.artifactHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+}
+
+.fileName {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.pushEnd {
+  margin-left: auto;
+}
+
+/* --- side panels --- */
+
+.deliverable {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.deliverable:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.deliverableName {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  font-weight: var(--weight-medium);
+}
+
+.asset,
+.linkRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.linkRow {
+  align-items: center;
+}
+
+.assetMain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  flex: 1;
+  min-width: 0;
+}
+
+.assetTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-width: 0;
+}
+
+.assetLabel {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.assetUri {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.assetNote {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.rowActions {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.inlineForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.inlineForm > button {
+  align-self: flex-start;
+}
+
+.logForm {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.logForm > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.logForm > button {
+  min-height: var(--control-height);
+}
+
+.log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-height: 420px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.logEntry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.logMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.logText {
+  font-size: var(--text-sm);
+  line-height: var(--leading);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* --- dialogs --- */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.formRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: var(--space-3);
+}
+
+@media (pointer: coarse) {
+  .check {
+    min-height: var(--touch-target);
+    align-items: center;
+  }
+
+  .check input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+  }
+
+  .logForm > button {
+    min-height: var(--touch-target);
+  }
+}
+
+/* Images and other files of the production folder */
+.imageGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.imageItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.imageItem .fileName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.imageThumb {
+  aspect-ratio: 4 / 3;
+}
+.otherFiles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.invalidNote {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-soft);
+  font-size: var(--text-sm);
+}
+.invalidNote svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--color-warning);
+}
+
+/* A stage action held back by a pending gate: focusable (its reason is read out), but looks and acts disabled. */
+.stageActions [aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: auto;
+}
+.stageName:focus {
+  outline: none;
+}
+.stageName:focus-visible {
+  border-radius: var(--radius-sm, 4px);
+  box-shadow: var(--focus-ring);
+}

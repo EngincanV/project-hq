@@ -12,10 +12,11 @@ content/
     stores/ios.md       App Store notes
     ads/admob.md        AdMob notes
     assets/<image>      images used by the notes (relative links)
+    studio/             Studio: content production (see Studio below)
   plan/<YYYY-MM>.md     the planner, one file per month
 ```
 
-The app understands three Markdown formats. Anything else in these files is kept as is.
+The app understands three Markdown formats and the Studio JSON files. Anything else in these files is kept as is.
 
 ## Notes
 
@@ -88,8 +89,168 @@ A plan item stands for a roadmap card when it has the card's project tag and the
 `pebble-quest`. There are no ids, so renaming one side breaks the link, and ticking one never ticks the other. The app
 then shows the card's milestone on the plan item and the planned day on the roadmap card.
 
+## Studio
+
+A project with `"modules": { "studio": true }` in `project.json` shows the Studio tab, which keeps its files in
+`projects/<slug>/studio/`. What Studio is and how to use it: [studio.md](studio.md). The demo project
+[`teacup-birding`](../content/projects/teacup-birding/studio/) has an example of every file.
+
+```
+studio.json                        formats, pinned context docs, guidance lock
+instructions.md                    standing instructions for the AI assistant (any Markdown)
+lessons.json                       lessons
+context/<name>.md                  context docs
+playbooks/<name>.md                playbooks
+templates/<name>.md                templates for starter files
+assets/<file>                      small images used by the docs above
+characters/<id>/character.json     a character set (+ guide.md, small images)
+visuals/<id>/visual.json           a visual set (+ guide.md, small images)
+productions/<id>/production.json   a production (+ its text files, assets/ with small images)
+```
+
+General rules:
+
+- Every JSON file is an object with `"schema": 1`, written with 2-space indentation and a trailing newline. Unknown
+  keys are kept on every save. A file that is not a valid JSON object is shown as broken and never overwritten.
+- Names and ids (`<name>`, `<id>`, format, stage and deliverable ids) follow the slug rule: lower-case letters, digits
+  and `-`, starting with a letter or digit, at most 60 characters. A doc's title is its first `# ` heading.
+- Dates are `YYYY-MM-DD`; times (`approvedAt`, log `at`) are ISO 8601.
+- Text files: `.md .txt .json .tsv .csv .srt .vtt .html .css .js .svg`, at most 1 MB. Images: `.png .jpg .jpeg .webp
+  .gif .avif` at most 5 MB, `.svg` at most 1 MB. Nothing else is stored; link heavy media as an asset. One project's
+  studio folder has a 100 MB soft budget. See [studio.md](studio.md#limits).
+
+### studio.json
+
+```json
+{
+  "schema": 1,
+  "kit": "video",
+  "pinned": ["profile", "style-guide", "process"],
+  "agentGuidance": "locked",
+  "formats": [
+    {
+      "id": "short",
+      "name": "Short video",
+      "description": "A vertical video under a minute.",
+      "stages": [
+        { "id": "brief", "name": "Brief", "checklist": ["One question, stated in a sentence", "Hook written"] },
+        { "id": "script", "name": "Script", "gate": true, "playbook": "script", "checklist": ["Ends on the answer"] },
+        { "id": "edit", "name": "Edit", "checklist": ["Captions readable on a phone"] },
+        { "id": "publish", "name": "Publish", "playbook": "publish" }
+      ],
+      "artifacts": [{ "file": "script.md", "title": "Script", "template": "script", "stage": "script" }],
+      "deliverables": [{ "id": "short", "name": "Short", "spec": "9:16, under 60 s" }]
+    }
+  ]
+}
+```
+
+- `kit`: the starter kit it was created from (information only).
+- `pinned`: context doc names read first, in this order; on a conflict the later doc wins.
+- `agentGuidance`: `"open"` lets AI assistants (MCP) edit `instructions.md`, the pinned docs and `pinned`; missing or
+  anything else means locked. Only a person changes it (Studio > Setup).
+- `formats`: at least one. A stage has `id`, `name`, optional `description`, `gate` (`true` = needs a person's
+  approval), `playbook` (a name in `playbooks/`) and `checklist` (item texts). An artefact (`artifacts`) is a starter
+  file: `file` (a plain text-file name, not `production.json`), `title`, optional `template` (a name in `templates/`)
+  and `stage` (a stage id of the same format). A deliverable has `id`, `name` and an optional free-text `spec`.
+
+Templates may use `{{title}}`, `{{date}}`, `{{format}}` (the format name) and `{{slug}}` (the production id); other
+`{{...}}` placeholders stay as they are.
+
+### production.json
+
+```json
+{
+  "schema": 1,
+  "title": "Why a bird taps on your window",
+  "format": "short",
+  "status": "active",
+  "stage": "edit",
+  "created": "2026-11-17",
+  "updated": "2026-11-22",
+  "due": "2026-11-27",
+  "summary": "The bird is fighting its own reflection.",
+  "visual": "winter-feeder",
+  "characters": ["crumb"],
+  "stages": {
+    "brief": { "state": "done", "checks": ["One question, stated in a sentence", "Hook written"] },
+    "script": { "state": "approved", "checks": ["Ends on the answer"], "approvedAt": "2026-11-19T17:20:00.000Z" },
+    "edit": { "state": "doing", "note": "Captions still missing." }
+  },
+  "deliverables": { "short": { "done": false, "url": "https://example.com/shorts/window", "note": "Draft upload" } },
+  "assets": [
+    { "id": "a-1", "kind": "footage", "label": "Window clip", "uri": "~/Videos/window-tap.mov", "size": "1.4 GB" }
+  ],
+  "links": [{ "label": "Reference article", "url": "https://example.com/window-strikes" }],
+  "log": [{ "at": "2026-11-19T17:20:00.000Z", "by": "user", "text": "Approved Script." }]
+}
+```
+
+- `format`: a format id. An unknown id keeps the production visible (in the board's "Other" column).
+- `status`: `active`, `paused`, `done` or `archived`.
+- `stage`: the current stage id (the board column).
+- `stages`: per stage id, `state` is `todo`, `doing`, `review`, `approved`, `done` or `skipped` (missing = `todo`);
+  `checks` holds the **texts** of the ticked checklist items, so editing the checklist never moves a tick (a tick whose
+  text is no longer in the checklist is kept but ignored); `note` is free text; `approvedAt` is set on approval.
+- `deliverables`: per deliverable id, `done`, `url` and `note`.
+- `assets`: external files that are not in the repo: `id` (`a-<n>`), `kind` (free text), `label`, `uri` (a URL or a
+  path; no `data:` URLs, at most 2048 characters), optional `size` and `note`.
+- `log`: `{ at, by: "user" | "agent", text }`, newest last, at most 200 entries.
+
+**Gate rule.** No stage may be entered (any state but `todo`) while an earlier stage with `"gate": true` is not
+`approved` or `skipped`. A gated stage ends with `approved`, which only a person sets; `done` is for stages without a
+gate. Only a person skips a gated stage or reopens a stage that a person approved. `status: "done"` needs every gated
+stage approved or skipped. When the current stage is passed, `stage` moves to the next stage that is not passed;
+when all are passed, an active production becomes `done`.
+
+### lessons.json
+
+```json
+{
+  "schema": 1,
+  "lessons": [
+    { "id": "l-1", "text": "Get the bird on screen in the first five seconds.", "area": "script",
+      "status": "active", "date": "2026-10-09", "source": "five-small-brown-birds" },
+    { "id": "l-11", "text": "Say the question of the video in the first sentence.", "area": "script",
+      "status": "proposed", "date": "2026-11-22", "supersedes": "l-1" }
+  ]
+}
+```
+
+`status` is `proposed`, `active` or `retired` (an invalid value is read as `proposed`). Assistants only add `proposed`
+lessons; a person accepts (activates) or retires them. Accepting a lesson with `supersedes` retires the lesson it
+names. `source` is the id of the production it came from.
+
+### character.json and visual.json
+
+```json
+{
+  "schema": 1,
+  "name": "Crumb",
+  "description": "The channel mascot.",
+  "images": [{ "file": "crumb-wave.svg", "label": "Wave", "note": "Intro" }],
+  "external": [{ "id": "a-1", "kind": "source", "label": "Source drawings", "uri": "~/Drawings/crumb/" }]
+}
+```
+
+```json
+{
+  "schema": 1,
+  "name": "Field notebook",
+  "palette": [{ "name": "Paper", "value": "#f6efe1" }, { "name": "Moss", "value": "#5b7f4a" }],
+  "fonts": [{ "role": "Titles", "family": "serif" }],
+  "images": [{ "file": "palette.svg", "label": "Palette card" }]
+}
+```
+
+`images[].file` is a file in the same folder. `external` (character sets only) has the same shape as a production's
+`assets`. A palette `value` must be a CSS colour (hex, `rgb()`, `hsl()`, `hwb()`, `lab()`, `lch()`, `oklab()`,
+`oklch()`, `color()` or a named colour); anything else is not used. An optional `guide.md` next to the JSON says how to
+use the set.
+
 ## More
 
-The demo content in [`content/`](../content/) shows every format, and the `project.json` schema is in
+The demo content in [`content/`](../content/) shows every format (Studio in `projects/teacup-birding/studio/`), and
+the `project.json` schema is in
 [ARCHITECTURE.md](ARCHITECTURE.md#content-layout-the-data-model). Coding agents get the same rules from the `CLAUDE.md`
 template in [`templates/content-repo/`](../templates/content-repo/CLAUDE.md).

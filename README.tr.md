@@ -26,6 +26,10 @@ Tarayıcıda ya da macOS ve Windows için masaüstü uygulaması olarak çalış
 - **Takvim:** tüm projeler için, açık yol haritası kartlarını görev olarak öneren haftalık ve aylık planlayıcı.
 - **Mağazalar ve reklamlar:** Google Play, App Store ve AdMob kimlikleri, durumları ve bağlantıları.
 - **Bağlantılar:** her konsol ve panel için hızlı erişim kartları.
+- **Studio:** video, podcast, bülten ya da yazı gibi içerik üretimi için kendi formatların ve aşamaların, onay
+  noktaları, kontrol listeleri, şablonlar, dersler ve yapay zekâ yardımcısının önce okuduğu talimatlar ve bağlam.
+- **Claude (MCP):** yerleşik MCP sunucusu sayesinde Claude Code ya da Claude Desktop projelerini, notlarını, yol
+  haritanı, planını ve Studio içeriğini okuyup güncelleyebilir; incelemek ve yayınlamak sende kalır.
 - **Yayınla:** değişiklikleri gözden geçir ve kendi git'inle commit'le.
 - **Canlı yenileme:** başka araçların yaptığı değişiklikler birkaç saniyede görünür.
 - Türkçe ve İngilizce arayüz, açık ve koyu tema, telefonda da çalışır.
@@ -87,7 +91,7 @@ SSH anahtarını hiç görmez. Bkz. [docs/publishing.md](docs/publishing.md) ve 
 ## Kullanım
 
 - **Projeler.** Panodan bir proje oluştur, sonra **Genel bakış**'ta türünü, durumunu, emojisini ve rengini ayarla.
-  Gerekince Mağazalar ve Reklamlar sekmelerini de orada aç. Panodaki kartları sürükleyerek ya da
+  Gerekince Mağazalar, Reklamlar ve Studio sekmelerini de orada aç. Panodaki kartları sürükleyerek ya da
   tutamaçlarıyla sırala.
 - **Notlar.** Her proje için istediğin kadar Markdown notu yaz. Görselleri yapıştır ya da sürükle; notların yanına
   kaydedilir. Notlar kendiliğinden kaydedilir.
@@ -98,17 +102,24 @@ SSH anahtarını hiç görmez. Bkz. [docs/publishing.md](docs/publishing.md) ve 
 - **Mağazalar ve reklamlar.** Her proje için paket adlarını, bundle id'leri, durumları, sürümleri ve AdMob kimliklerini
   tut. Project HQ mağaza ve konsol bağlantılarını oluşturur; Google ya da Apple API'lerini çağırmaz.
 - **Bağlantılar.** Play Console, App Store Connect, Firebase, Stripe ve diğerleri için hızlı erişim kartları ekle.
+- **Studio.** Bir başlangıç paketi seç (Boş, Video kanalı, Yazı), formatlarının aşamalarını düzenle, onaylamak
+  istediğin aşamaları "Onay gerekir" olarak işaretle ve her üretimi panoda aşama aşama ilerlet. Büyük medya depoya
+  girmez, bağlantı olarak durur. Bkz. [docs/studio.md](docs/studio.md).
 - **Yayınla.** `Mod+Shift+U` ile yayınlanmamış tüm değişiklikleri gör, istemediklerinden vazgeç ve yayınla.
 
 Ayrıntılı tur: [docs/usage.md](docs/usage.md). Kısayollar: [docs/keyboard-shortcuts.md](docs/keyboard-shortcuts.md).
 
-## Claude Code ile kullanmak
+## Claude ile kullanmak
 
-İçeriğin düz dosyalardan oluştuğu için [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) onu doğrudan
-güncelleyebilir: bir özelliği bitirince yol haritasındaki kartı işaretler, geri bildirimleri karta çevirir ya da
-haftanı planlar. Açık uygulama değişiklikleri birkaç saniyede gösterir; sen de onları Yayınla panelinde gözden
-geçirirsin. `npm run setup`, ajanlara dosya biçimlerini öğreten bir `CLAUDE.md` ekler. Tam rehber:
-[docs/claude-code.md](docs/claude-code.md).
+Project HQ'nun yerleşik bir MCP sunucusu var. **Ayarlar > Claude (MCP)** bölümünden
+[Claude Code](https://docs.claude.com/en/docs/claude-code/overview) komutunu ya da Claude Desktop bloğunu kopyala;
+Claude bir özelliği bitirince yol haritasındaki kartı işaretleyebilir, geri bildirimleri karta çevirebilir, haftanı
+planlayabilir ya da bir Studio üretimini aşama aşama yürütebilir. Yayınlayamaz, Studio'daki onay adımlarını
+onaylayamaz ve gizli bilgileri içeriğe yazamaz; değişikliklerini Yayınla panelinde sen incelersin. Kaynaktan
+çalıştırınca ve masaüstü uygulamasında çalışır, PWA'da çalışmaz. Ayrıntılar: [docs/mcp.md](docs/mcp.md).
+
+İçeriğin düz dosyalardan oluştuğu için herhangi bir kodlama ajanı onu doğrudan da düzenleyebilir; `npm run setup`,
+ajanlara dosya biçimlerini öğreten bir `CLAUDE.md` ekler. Bkz. [docs/claude-code.md](docs/claude-code.md).
 
 ## Senkronizasyon ve çakışmalar
 
@@ -144,6 +155,8 @@ Belgeler İngilizcedir.
 - [Yayınlama](docs/publishing.md): commit ve push nasıl çalışır
 - [Entegrasyonlar](docs/integrations.md): GitHub, Google Play, App Store, AdMob
 - [Telefonda kullanmak (PWA)](docs/pwa.md)
+- [Studio](docs/studio.md): içerik üretimi ve mevcut bir sistemi Studio'ya taşımak
+- [MCP sunucusu](docs/mcp.md): Claude'u bağlamak, araçlar, güvenlik kuralları
 - [Claude Code ile kullanmak](docs/claude-code.md)
 - [İçerik biçimi](docs/content-format.md)
 - [Klavye kısayolları](docs/keyboard-shortcuts.md)

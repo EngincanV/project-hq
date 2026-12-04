@@ -79,10 +79,23 @@ switches folders right away, no restart needed.
 | macOS | `~/Library/Application Support/Project HQ/` |
 | Windows | `%APPDATA%\Project HQ\` (for example `C:\Users\<you>\AppData\Roaming\Project HQ\`) |
 
-`settings.json` holds the content folder (`root`, `contentDir`) and the last port used; `window-state.json` holds the
-window size and position. The app never reads `.env.local` or environment variables, so a shell variable cannot point it
+`settings.json` holds the content folder (`root`, `contentDir`), the last port used (`lastPort`) and, once you use the
+MCP server, its mode (`mcp`: `on`, `read-only` or `off`) and token (`mcpToken`); **Settings** writes all of them for
+you. `window-state.json` holds the window size and position. The app never reads `.env.local` or environment variables, so a shell variable cannot point it
 somewhere unexpected. Theme, language and GitHub-mode drafts live in the app's browser storage in the same folder.
 Development runs (`npm run desktop:dev`) use `Project HQ (dev)` instead, so they never touch an installed copy.
+
+## Claude and other MCP clients
+
+The desktop app includes the [MCP server](mcp.md), so Claude Code and Claude Desktop can work with your content without
+Node.js installed. Open **Settings > Claude (MCP)** and copy the command or configuration block shown there. It starts
+the app's own binary as plain Node.js (`ELECTRON_RUN_AS_NODE=1`) with the MCP entry inside the app
+(`.../Resources/app.asar/server/mcp/stdio.mjs` on macOS) and your settings folder (`--user-data-dir`), so it always
+uses the content folder you chose in the app. While the app runs, the MCP server forwards to it; when it does not, it
+works on the files directly.
+
+Moving or reinstalling the app to another place changes the binary's path: copy the snippet from Settings again. The
+HTTP address in Settings works too, but its port can change between launches, so prefer the stdio snippets.
 
 ## Open at login
 
@@ -107,7 +120,8 @@ drafts or pre-releases.
 npm install
 npm run desktop:dev      # Electron window on the Vite dev server, with hot reload
 npm run desktop:build    # builds the web app, then the installer for this OS into release/
-npm run desktop:smoke    # starts the main process with --smoke-test: checks /api/health and the preload, exits 0 or 1
+npm run desktop:smoke    # starts the main process with --smoke-test: checks /api/health, the preload and the MCP
+                         # stdio server (run-as-node, direct and forwarding to the app), exits 0 or 1
 ```
 
 On macOS, `desktop:build` makes `release/Project-HQ-<version>-mac-arm64.dmg` and `Project-HQ-<version>-mac-x64.dmg`
@@ -121,8 +135,9 @@ The desktop app is not a second app. `electron/main.mjs` calls the same `startSe
 window; the React app, the local API, the content format and the security rules are shared. The only desktop-specific
 parts are:
 
-- the Electron files in `electron/` (main process, preload, menu, PATH fix, updates, window state);
-- the `settings.json` branch of `server/config.mjs`;
+- the Electron files in `electron/` (main process, preload, menu, PATH fix, updates, window state, the MCP part of the
+  smoke test);
+- the `settings.json` branch of `server/config.mjs`, and the run-as-node command the app gives MCP clients;
 - a few UI pieces that appear only when `window.hq` exists (Choose folder, Open at login, version, update notice).
 
 Without Electron, the web version behaves exactly as before. More detail in

@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "name": "Field notebook",
+  "description": "The main look of the long videos: paper, ink and moss, like a page from a field notebook.",
+  "palette": [
+    {
+      "name": "Paper",
+      "value": "#f6efe1"
+    },
+    {
+      "name": "Ink",
+      "value": "#2f2a24"
+    },
+    {
+      "name": "Moss",
+      "value": "#5b7f4a"
+    },
+    {
+      "name": "Robin orange",
+      "value": "#e0703a"
+    },
+    {
+      "name": "Sky wash",
+      "value": "#a9c7d8"
+    }
+  ],
+  "fonts": [
+    {
+      "role": "Titles",
+      "family": "Merriweather, serif"
+    },
+    {
+      "role": "Labels and captions",
+      "family": "Atkinson Hyperlegible, sans-serif"
+    },
+    {
+      "role": "Field notes",
+      "family": "cursive (any hand-drawn style)"
+    }
+  ],
+  "images": [
+    {
+      "file": "palette.svg",
+      "label": "Palette card"
+    },
+    {
+      "file": "thumbnail-layout.svg",
+      "label": "Thumbnail layout",
+      "note": "Bird on the right two thirds, facing left into the text."
+    }
+  ]
+}

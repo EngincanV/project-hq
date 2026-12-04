@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "name": "Winter feeder series",
+  "description": "Cooler colours for the winter series. Same layout rules as the field notebook look.",
+  "palette": [
+    {
+      "name": "Frost",
+      "value": "#e8f1f6"
+    },
+    {
+      "name": "Slate",
+      "value": "#3d4b57"
+    },
+    {
+      "name": "Berry",
+      "value": "#b23a48"
+    },
+    {
+      "name": "Seed gold",
+      "value": "#d9a441"
+    }
+  ],
+  "fonts": [
+    {
+      "role": "Titles",
+      "family": "Merriweather, serif"
+    },
+    {
+      "role": "Labels and captions",
+      "family": "Atkinson Hyperlegible, sans-serif"
+    }
+  ],
+  "images": [
+    {
+      "file": "palette.svg",
+      "label": "Palette card"
+    }
+  ]
+}

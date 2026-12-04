@@ -7,6 +7,49 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-05
+
+### Added
+
+- **Studio**, a new project tab for content you make again and again (videos, podcasts, newsletters, posts). Define
+  formats with ordered stages, checklists, starter files and deliverables, and mark the stages that need your
+  approval (gates): no later stage starts before you approve, and only a person approves. Every production moves
+  across a board by stage and has a page with its next step, stage actions, files, deliverables, external files
+  (links to heavy media kept outside the repo), links, sets and an activity log. Next to it: standing instructions,
+  context docs with a pinned reading order (later docs win), playbooks, templates with `{{title}}`, `{{date}}`,
+  `{{format}}` and `{{slug}}`, lessons that move from proposed to active, character sets and visual sets. Starter kits:
+  Blank, Video channel and Writing, in English and Turkish. Files are limited to text (1 MB) and small images (5 MB,
+  SVG 1 MB) with a 100 MB budget per project. Works in local mode and in the PWA. See
+  [docs/studio.md](docs/studio.md), including how to move an existing system (AI project instructions and knowledge
+  files, skill files, a notes folder) into it.
+- **MCP server** built in: Claude Code, Claude Desktop and other MCP clients can read and update projects, notes,
+  roadmaps, the plan and Studio through 48 typed tools, five prompts (`plan-my-week`, `studio-start-production`,
+  `studio-continue-production`, `studio-capture-lessons`, `studio-import`) and resources. Over HTTP (`POST /api/mcp`
+  with a bearer token) and stdio (`npm run mcp`, or the desktop app's own binary in run-as-node mode), forwarding to
+  the running app when there is one. The assistant cannot publish, approve or skip gates, reopen approved stages,
+  activate lessons or, unless you allow it, change the instructions and pinned context; writes that look like
+  credentials are refused. See [docs/mcp.md](docs/mcp.md).
+- **Settings > Claude (MCP)** with copyable connection snippets for Claude Code, Claude Desktop and HTTP, an On /
+  Read-only / Off switch and **Regenerate token**. New settings `HQ_MCP` and `HQ_MCP_TOKEN` (desktop: `mcp` and
+  `mcpToken` in `settings.json`); see [docs/configuration.md](docs/configuration.md).
+- **Project type "Content / channel"** (`content`), which starts with only the Studio tab on, and the module flag
+  `modules.studio` in `project.json` that the Overview form can switch on for any project.
+- **Demo project "Teacup Birding"**, a fictional garden-birds video channel with a full Studio: two formats, five
+  productions in different stages, lessons, a character set and two visual sets. Demo mode shifts its dates to today
+  like the rest of the demo.
+- The Publish panel groups Studio files under **Studio** and links them to their Studio page.
+- `npm run desktop:smoke` also starts the MCP stdio server the way the desktop app tells clients to, once working on
+  the files directly and once forwarding to the app.
+
+### Changed
+
+- The `CLAUDE.md` of an existing content repo is not updated for you (`npm run setup` never overwrites it). To teach
+  coding agents the Studio files and rules, copy the new [`templates/content-repo/CLAUDE.md`](templates/content-repo/CLAUDE.md)
+  over it (or merge it by hand if you edited yours), then commit it yourself: it lives outside the content folder, so
+  Publish does not commit it.
+- Existing content keeps working; there is nothing to migrate. Studio files are only created when you set Studio up
+  in a project.
+
 ## [0.4.0] - 2026-11-29
 
 ### Added
@@ -116,7 +159,8 @@ First public release.
 - Hardened the local publish flow against clickjacking, symlinks and git option injection.
 - Ignore environment files, keys and credentials in git.
 
-[Unreleased]: https://github.com/EngincanV/project-hq/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/EngincanV/project-hq/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/EngincanV/project-hq/releases/tag/v0.5.0
 [0.4.0]: https://github.com/EngincanV/project-hq/releases/tag/v0.4.0
 [0.3.0]: https://github.com/EngincanV/project-hq/releases/tag/v0.3.0
 [0.2.0]: https://github.com/EngincanV/project-hq/releases/tag/v0.2.0

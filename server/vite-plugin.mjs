@@ -32,11 +32,19 @@ export function projectHqApi() {
     }
     for (const v of contentDirVariants(dir)) if (!contentDirs.includes(v)) contentDirs.push(v);
   };
+  /** @type {{ address(): import('node:net').AddressInfo | string | null } | null | undefined} Vite's HTTP server, once mounted */
+  let httpServer;
+  /** The port Vite really listens on (it may differ from the configured one), read when a request needs it. */
+  const listeningPort = () => {
+    const address = httpServer?.address();
+    return typeof address === 'object' && address ? address.port : undefined;
+  };
   // Created on first use, so `vite build` never prepares a demo copy.
   const getHandler = () => {
     handler ??= createAppHandler({
       config: createConfigStore({ mode: 'web', projectDir: PROJECT_DIR }),
       projectDir: PROJECT_DIR,
+      port: listeningPort,
       onChange: ({ root, contentDir, demo }) => {
         if (demo) console.log('\n  Project HQ: showing the demo content. Choose your own folder in Settings or run `npm run setup`.\n');
         guard(path.resolve(root, contentDir));
@@ -44,10 +52,11 @@ export function projectHqApi() {
     });
     return handler;
   };
-  /** @param {{ config: import('vite').ResolvedConfig, middlewares: import('vite').Connect.Server }} server */
+  /** @param {{ config: import('vite').ResolvedConfig, middlewares: import('vite').Connect.Server, httpServer: { address(): import('node:net').AddressInfo | string | null } | null }} server */
   const mount = (server) => {
     // Middleware mode = embedded by startServer() (desktop:dev), which mounts the API and the guard itself.
     if (server.config.server.middlewareMode) return;
+    httpServer = server.httpServer;
     const h = getHandler();
     for (const dir of configuredContentDirs()) guard(dir);
     // Runs before Vite's own static / transform / `/@fs/` middlewares (configure hooks run before they are added).

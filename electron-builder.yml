@@ -15,14 +15,18 @@ directories:
   output: release
   buildResources: build
 
-# The app is the built web app (dist/), the local server and the Electron main process. The demo content ships too.
+# The app is the built web app (dist/), the local server, the shared model it imports (shared/) and the Electron main
+# process. The demo content ships too.
 files:
   - package.json
   - dist/**/*
   - server/**/*
+  - shared/**/*
   - electron/**/*
   - content/**/*
   - "!**/*.test.mjs"
+  - "!**/*.test.ts"
+  - "!shared/**/*.d.mts"
   - "!server/vite-plugin.*"
   - "!server/index.mjs"
   - "!server/build.mjs"

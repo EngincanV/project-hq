@@ -12,7 +12,9 @@ export function git(cwd, args, opts = {}) {
   return new Promise((resolve) => {
     execFile(
       'git',
-      args,
+      // core.fsmonitor names a program git runs on status / diff: a hostile content repo's .git/config could set
+      // it, and the app (and MCP through changes_list / hq_overview) runs git status often. Never run it.
+      ['-c', 'core.fsmonitor=false', ...args],
       {
         cwd,
         maxBuffer: 64 * 1024 * 1024,

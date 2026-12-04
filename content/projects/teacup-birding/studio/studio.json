@@ -1,0 +1,262 @@
+{
+  "schema": 1,
+  "kit": "video",
+  "pinned": [
+    "profile",
+    "style-guide",
+    "process"
+  ],
+  "formats": [
+    {
+      "id": "long",
+      "name": "Long video",
+      "description": "A calm 8 to 12 minute video that teaches one thing about garden birds.",
+      "stages": [
+        {
+          "id": "brief",
+          "name": "Brief",
+          "description": "Agree on the question the video answers, who it is for and the length.",
+          "checklist": [
+            "Question written as one sentence",
+            "Viewer named (who is watching and what they already know)",
+            "Target length agreed",
+            "Footage we already have listed"
+          ]
+        },
+        {
+          "id": "research",
+          "name": "Research",
+          "description": "Collect facts from reliable sources and note where each one comes from.",
+          "playbook": "research",
+          "checklist": [
+            "Every fact has a source",
+            "Seasonal claims say which region they apply to",
+            "Numbers checked against a second source",
+            "Open questions listed for Ida"
+          ]
+        },
+        {
+          "id": "script",
+          "name": "Script",
+          "description": "Write the script in Ida's voice. Ida approves it before anything is filmed or recorded.",
+          "gate": true,
+          "playbook": "script",
+          "checklist": [
+            "Follows the style guide",
+            "The bird is on screen in the first five seconds",
+            "Every personal line confirmed by Ida",
+            "Reads aloud in the target length"
+          ]
+        },
+        {
+          "id": "visual-plan",
+          "name": "Visual plan and filming",
+          "description": "Decide what is on screen for each part and film what is missing.",
+          "checklist": [
+            "A shot for every section of the script",
+            "Visual set chosen",
+            "Crumb moments marked (intro and recap only)",
+            "New footage filmed and linked as assets"
+          ]
+        },
+        {
+          "id": "voice",
+          "name": "Voice",
+          "description": "Record the narration from the approved script.",
+          "checklist": [
+            "Narration matches the approved script",
+            "No room echo or clipped words",
+            "Audio linked as an asset"
+          ]
+        },
+        {
+          "id": "edit",
+          "name": "Edit",
+          "description": "Put narration, footage, drawings and music together.",
+          "checklist": [
+            "Visuals follow the plan",
+            "Bird names on screen checked for spelling",
+            "Music under the narration, never over it",
+            "Export linked as an asset"
+          ]
+        },
+        {
+          "id": "review",
+          "name": "Review",
+          "description": "Ida watches the full cut and approves it or lists changes with timestamps.",
+          "gate": true,
+          "checklist": [
+            "Feedback written down with timestamps",
+            "Every change made or answered"
+          ]
+        },
+        {
+          "id": "thumbnail",
+          "name": "Thumbnail",
+          "description": "Make the thumbnail from a real frame of the video.",
+          "playbook": "thumbnail",
+          "checklist": [
+            "One bird, large, facing into the frame",
+            "Reads at phone size",
+            "At most three words of text"
+          ]
+        },
+        {
+          "id": "publish",
+          "name": "Publish",
+          "description": "Title, description, chapters and the publish date.",
+          "playbook": "publish",
+          "checklist": [
+            "Metadata final in metadata.md",
+            "Chapters match the edit",
+            "Publish date set",
+            "Video link saved in the deliverables"
+          ]
+        },
+        {
+          "id": "after-publish",
+          "name": "After publish",
+          "description": "Answer comments, publish the short and capture what we learned.",
+          "checklist": [
+            "Pinned comment posted",
+            "Short published and linked",
+            "Lessons proposed from comments and numbers"
+          ]
+        }
+      ],
+      "artifacts": [
+        {
+          "file": "brief.md",
+          "title": "Brief",
+          "template": "brief",
+          "stage": "brief"
+        },
+        {
+          "file": "research.md",
+          "title": "Research notes",
+          "template": "research",
+          "stage": "research"
+        },
+        {
+          "file": "script.md",
+          "title": "Script",
+          "template": "script",
+          "stage": "script"
+        },
+        {
+          "file": "shot-list.md",
+          "title": "Shot list",
+          "stage": "visual-plan"
+        },
+        {
+          "file": "metadata.md",
+          "title": "Metadata",
+          "template": "metadata",
+          "stage": "publish"
+        }
+      ],
+      "deliverables": [
+        {
+          "id": "main",
+          "name": "Main video",
+          "spec": "16:9, 1920x1080"
+        },
+        {
+          "id": "thumbnail",
+          "name": "Thumbnail",
+          "spec": "16:9, 1280x720"
+        },
+        {
+          "id": "short",
+          "name": "Short cut",
+          "spec": "9:16, under 60 s"
+        }
+      ]
+    },
+    {
+      "id": "short",
+      "name": "Short video",
+      "description": "A vertical video under a minute: one question, one answer.",
+      "stages": [
+        {
+          "id": "brief",
+          "name": "Brief",
+          "description": "Pick the single question and the clip that answers it.",
+          "checklist": [
+            "One question, stated in a sentence",
+            "Hook written"
+          ]
+        },
+        {
+          "id": "script",
+          "name": "Script",
+          "description": "Write the short script. Ida approves it before the edit.",
+          "gate": true,
+          "playbook": "script",
+          "checklist": [
+            "Works without the long video",
+            "Reads aloud in under 50 seconds",
+            "Ends on the answer"
+          ]
+        },
+        {
+          "id": "edit",
+          "name": "Edit",
+          "description": "Cut the vertical video with captions.",
+          "checklist": [
+            "Bird stays inside the vertical frame",
+            "Captions readable on a phone",
+            "Export linked as an asset"
+          ]
+        },
+        {
+          "id": "review",
+          "name": "Review",
+          "description": "Ida watches the short and approves it or lists changes.",
+          "gate": true,
+          "checklist": [
+            "Feedback written down",
+            "Every change made or answered"
+          ]
+        },
+        {
+          "id": "publish",
+          "name": "Publish",
+          "description": "Title, description and cover, then publish.",
+          "playbook": "publish",
+          "checklist": [
+            "Title and description written",
+            "Cover frame picked",
+            "Link saved in the deliverables"
+          ]
+        }
+      ],
+      "artifacts": [
+        {
+          "file": "script.md",
+          "title": "Script",
+          "template": "script",
+          "stage": "script"
+        },
+        {
+          "file": "metadata.md",
+          "title": "Metadata",
+          "template": "metadata",
+          "stage": "publish"
+        }
+      ],
+      "deliverables": [
+        {
+          "id": "short",
+          "name": "Short",
+          "spec": "9:16, under 60 s"
+        },
+        {
+          "id": "cover",
+          "name": "Cover frame",
+          "spec": "9:16"
+        }
+      ]
+    }
+  ]
+}

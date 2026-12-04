@@ -1,7 +1,8 @@
 // Demo mode: when no content location is configured, the local server shows a throw-away copy of the
 // bundled demo content (`content/` of this repo). Edits go to the copy, so the app repo stays clean and
 // people can try the editor; publishing is disabled (see api.mjs). Dates in the copy are moved so the demo
-// stays current: plan day sections and the projects' milestone `due` / `released` dates shift by the same days.
+// stays current: plan day sections, the projects' milestone `due` / `released` dates and the dated Studio fields
+// (productions and lessons) shift by the same days.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -167,6 +168,125 @@ export function shiftMilestoneDates(text, days) {
   return JSON.stringify(expected, null, 2) + (text.endsWith('\n') ? '\n' : '');
 }
 
+const ISO_TIME = /^(\d{4}-\d{2}-\d{2})((?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2}))?)$/;
+
+/** `value` moved by `days` when it is a real `YYYY-MM-DD` date, else undefined. */
+function shiftedDay(value, days) {
+  return isRealDate(value) ? shiftDate(value, days) : undefined;
+}
+
+/** `value` moved by `days` when it is an ISO date-time (or a plain date) with a real date; the time is kept. */
+function shiftedTime(value, days) {
+  const m = typeof value === 'string' ? ISO_TIME.exec(value) : null;
+  return m && isRealDate(m[1]) ? shiftDate(m[1], days) + m[2] : undefined;
+}
+
+const isObject = (value) => !!value && typeof value === 'object' && !Array.isArray(value);
+
+/**
+ * Shared tail of the Studio shifters: `shift(data)` returns the expected object (or null when nothing changes).
+ * Rewrites only the date strings of `keys` in place, so formatting and unknown keys stay as written, and falls back
+ * to a full 2-space rewrite when the in-place patch would not give the expected object. Never throws.
+ * @param {string} text
+ * @param {number} days
+ * @param {string[]} keys
+ * @param {(data: Record<string, unknown>) => Record<string, unknown> | null} shift
+ * @returns {string}
+ */
+function shiftJsonDates(text, days, keys, shift) {
+  if (days === 0) return text;
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return text;
+  }
+  if (!isObject(data)) return text;
+  const expected = shift(data);
+  if (!expected) return text;
+  const pattern = new RegExp(`("(?:${keys.join('|')})"\\s*:\\s*")(\\d{4}-\\d{2}-\\d{2})((?:T[^"\\\\]*)?)"`, 'g');
+  const result = text.replace(pattern, (all, head, date, time) =>
+    isRealDate(date) ? `${head}${shiftDate(date, days)}${time}"` : all,
+  );
+  try {
+    if (isDeepEqual(JSON.parse(result), expected)) return result;
+  } catch {
+    // fall through to a full rewrite
+  }
+  return JSON.stringify(expected, null, 2) + (text.endsWith('\n') ? '\n' : '');
+}
+
+/**
+ * Studio production.json text with `created`, `updated`, `due`, `published` (YYYY-MM-DD), every stage's
+ * `approvedAt` and every log entry's `at` (ISO date-times, time of day kept) moved by `days`. Other values, unknown
+ * keys and formatting stay as written. Returns `text` unchanged when there is nothing to move or it is not a JSON
+ * object. Never throws.
+ * @param {string} text
+ * @param {number} days
+ * @returns {string}
+ */
+export function shiftProductionDates(text, days) {
+  return shiftJsonDates(text, days, ['created', 'updated', 'due', 'published', 'approvedAt', 'at'], (data) => {
+    let changed = false;
+    const out = { ...data };
+    for (const key of ['created', 'updated', 'due', 'published']) {
+      const next = shiftedDay(out[key], days);
+      if (next !== undefined) {
+        out[key] = next;
+        changed = true;
+      }
+    }
+    if (isObject(out.stages)) {
+      out.stages = Object.fromEntries(
+        Object.entries(out.stages).map(([id, stage]) => {
+          const next = isObject(stage) ? shiftedTime(stage.approvedAt, days) : undefined;
+          if (next === undefined) return [id, stage];
+          changed = true;
+          return [id, { ...stage, approvedAt: next }];
+        }),
+      );
+    }
+    if (Array.isArray(out.log)) {
+      out.log = out.log.map((entry) => {
+        const next = isObject(entry) ? shiftedTime(entry.at, days) : undefined;
+        if (next === undefined) return entry;
+        changed = true;
+        return { ...entry, at: next };
+      });
+    }
+    return changed ? out : null;
+  });
+}
+
+/**
+ * Studio lessons.json text with every lesson's `date` (YYYY-MM-DD) moved by `days`; same guarantees as
+ * `shiftProductionDates`.
+ * @param {string} text
+ * @param {number} days
+ * @returns {string}
+ */
+export function shiftLessonDates(text, days) {
+  return shiftJsonDates(text, days, ['date'], (data) => {
+    if (!Array.isArray(data.lessons)) return null;
+    let changed = false;
+    const lessons = data.lessons.map((lesson) => {
+      const next = isObject(lesson) ? shiftedDay(lesson.date, days) : undefined;
+      if (next === undefined) return lesson;
+      changed = true;
+      return { ...lesson, date: next };
+    });
+    return changed ? { ...data, lessons } : null;
+  });
+}
+
+/** Rewrites `file` with `shift(text, days)` when that changes it. */
+function shiftFile(file, days, shift) {
+  if (!fs.existsSync(file)) return;
+  const text = fs.readFileSync(file, 'utf8');
+  const next = shift(text, days);
+  if (next !== text) fs.writeFileSync(file, next);
+}
+
 /**
  * Recursive copy with plain read/write calls. Unlike `fs.cpSync`, it also works when the demo content is packed
  * inside the desktop app's `app.asar` archive (Electron patches these calls, not `cp`).
@@ -183,7 +303,8 @@ function copyDir(from, to) {
 
 /**
  * Copy `<projectDir>/<contentDir>` into a fresh temp folder (a git repo with one commit, when git is
- * available), shift the demo plan and milestone dates to today and return the folder. The folder is removed on exit.
+ * available), shift the demo plan, milestone and Studio dates to today and return the folder. The folder is removed
+ * on exit.
  * @param {{ projectDir: string, contentDir?: string, today?: Date }} options
  * @returns {string} the temp root (holds `<contentDir>/`)
  */
@@ -207,11 +328,17 @@ export function prepareDemoRoot({ projectDir, contentDir = 'content', today = ne
   const projectsDir = path.join(target, 'projects');
   if (fs.existsSync(projectsDir) && days !== 0) {
     for (const entry of fs.readdirSync(projectsDir, { withFileTypes: true })) {
-      const file = path.join(projectsDir, entry.name, 'project.json');
-      if (!entry.isDirectory() || !fs.existsSync(file)) continue;
-      const text = fs.readFileSync(file, 'utf8');
-      const next = shiftMilestoneDates(text, days);
-      if (next !== text) fs.writeFileSync(file, next);
+      if (!entry.isDirectory()) continue;
+      const projectDir = path.join(projectsDir, entry.name);
+      shiftFile(path.join(projectDir, 'project.json'), days, shiftMilestoneDates);
+      const studio = path.join(projectDir, 'studio');
+      shiftFile(path.join(studio, 'lessons.json'), days, shiftLessonDates);
+      const productions = path.join(studio, 'productions');
+      if (!fs.existsSync(productions)) continue;
+      for (const production of fs.readdirSync(productions, { withFileTypes: true })) {
+        if (!production.isDirectory()) continue;
+        shiftFile(path.join(productions, production.name, 'production.json'), days, shiftProductionDates);
+      }
     }
   }
 

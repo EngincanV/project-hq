@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180">
+  <rect width="320" height="180" fill="#f6efe1"/>
+  <rect x="0" y="0" width="320" height="180" fill="none" stroke="#2f2a24" stroke-width="2"/>
+  <path d="M107 0 V180 M213 0 V180 M0 60 H320 M0 120 H320" stroke="#a9c7d8" stroke-width="1" stroke-dasharray="4 4"/>
+  <g fill="#2f2a24">
+    <rect x="16" y="48" width="78" height="16" rx="3"/>
+    <rect x="16" y="72" width="62" height="16" rx="3"/>
+    <rect x="16" y="96" width="70" height="16" rx="3" fill="#5b7f4a"/>
+  </g>
+  <ellipse cx="226" cy="102" rx="66" ry="50" fill="#8a5a3b" stroke="#2f2a24" stroke-width="2"/>
+  <ellipse cx="214" cy="116" rx="38" ry="30" fill="#f3e3c3"/>
+  <circle cx="188" cy="82" r="7" fill="#2f2a24"/>
+  <path d="M166 90 L146 96 L166 102 Z" fill="#e0703a" stroke="#2f2a24" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M280 96 L312 84 L300 112 Z" fill="#6f4730" stroke="#2f2a24" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="268" y="12" width="40" height="40" rx="20" fill="none" stroke="#e0703a" stroke-width="2" stroke-dasharray="4 3"/>
+</svg>

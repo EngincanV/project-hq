@@ -48,6 +48,7 @@ export function ProjectLayout() {
     { to: `${base}/roadmap`, label: t.tabs.roadmap },
     ...(meta.modules?.stores ? [{ to: `${base}/stores`, label: t.tabs.stores }] : []),
     ...(meta.modules?.ads ? [{ to: `${base}/ads`, label: t.tabs.ads }] : []),
+    ...(meta.modules?.studio ? [{ to: `${base}/studio`, label: t.tabs.studio }] : []),
     { to: `${base}/links`, label: t.tabs.links },
   ];
 

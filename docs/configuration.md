@@ -60,8 +60,8 @@ npm run setup -- --dir ~/notes/hq --no-examples --remote git@github.com:<you>/<y
 ## Environment variables
 
 Copy [`.env.example`](../.env.example) to `.env.local` (git-ignored) or export the variables in your shell. Precedence:
-environment, then `.env.local`, then the default. None of these is a secret. The desktop app ignores them; it uses
-`settings.json` instead (see [desktop.md](desktop.md#where-desktop-settings-are-stored)).
+environment, then `.env.local`, then the default. The only secret among them is `HQ_MCP_TOKEN`. The desktop app ignores
+them; it uses `settings.json` instead (see [desktop.md](desktop.md#where-desktop-settings-are-stored)).
 
 | Variable | Used by | Default | What it does |
 | --- | --- | --- | --- |
@@ -69,6 +69,8 @@ environment, then `.env.local`, then the default. None of these is a secret. The
 | `HQ_CONTENT_DIR` | local server | `content` | Sub-folder of `HQ_ROOT` that holds `projects/` and `plan/`. Must be inside `HQ_ROOT`; `.` means the repo root. |
 | `PORT` | `npm start` | `4173` | Port of the local server (always bound to `127.0.0.1`). `npm run dev` uses Vite's port (5173). |
 | `HQ_WATCH_INTERVAL_MS` | local server and app | `3000` | How often the open app checks the content folder for outside changes. `0` turns it off. |
+| `HQ_MCP` | local server, `npm run mcp` | `on` | The built-in [MCP server](mcp.md): `on`, `read-only` (only tools that read) or `off` (`/api/mcp` answers 404 and the stdio server does not start). **Settings > Claude (MCP)** writes it to `.env.local`; when it is set in the environment, Settings cannot change it. |
+| `HQ_MCP_TOKEN` | local server, `npm run mcp` | *(generated)* | Bearer token for `/api/mcp`. Leave it empty: it is generated on first use and written to `.env.local`, and **Regenerate token** in Settings replaces it. A secret: never commit it. When set in the environment it wins and cannot be regenerated from Settings. |
 | `VITE_HQ_REPO` | PWA build | *(empty)* | `owner/repo` that **prefills** the GitHub Settings form. Baked into the public bundle; never put a token here. |
 | `VITE_HQ_BRANCH` | PWA build | `main` | Branch that prefills the Settings form. |
 
@@ -81,10 +83,12 @@ In the GitHub Pages workflow the two `VITE_*` values come from the repository **
 | --- | --- | --- |
 | Settings > GitHub connection (PWA mode) | Repository (`owner/repo`), branch, content folder, access token | this browser's `localStorage` |
 | Settings > Local repository (local mode) | Repository folder and content folder (with **Test connection**; **Choose folder** in the desktop app); shows the content folder path, GitHub remote and whether Publish works | `.env.local` (`HQ_ROOT`, `HQ_CONTENT_DIR`) from source; `settings.json` in the desktop app |
+| Settings > Claude (MCP) (local mode) | MCP server On / Read-only / Off, connection snippets for Claude Code, Claude Desktop and HTTP, **Regenerate token** | `.env.local` (`HQ_MCP`, `HQ_MCP_TOKEN`) from source; `settings.json` (`mcp`, `mcpToken`) in the desktop app |
 | Settings > Desktop app (desktop only) | Open at login; shows the version | the operating system's login items |
 | Settings > Appearance | Theme (light, dark, system) | this browser |
 | Top bar | Language (English, Türkçe) | this browser |
-| Project > Overview | Name, tagline, type, status, emoji, colour, enabled tabs (Stores, Ads), code repositories, website | `projects/<slug>/project.json` |
+| Project > Overview | Name, tagline, type, status, emoji, colour, enabled tabs (Stores, Ads, Studio), code repositories, website | `projects/<slug>/project.json` |
+| Project > Studio > Setup | Formats, stages, gates, checklists, starter files, deliverables; whether the assistant may edit instructions and pinned context | `projects/<slug>/studio/studio.json` |
 | Project > Stores | Package name or bundle id, status, version, listing URL, console URL per store | `project.json` and `stores/*.md` |
 | Project > Ads | AdMob publisher id, Android and iOS app ids, dashboard URL | `project.json` and `ads/admob.md` |
 | Project > Links | Any console or dashboard links, with presets | `project.json` |

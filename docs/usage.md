@@ -4,10 +4,11 @@ A tour of every area of the app. The [README](../README.md#usage) has the short 
 
 ## Projects
 
-One folder per project with a name, emoji, colour, type (mobile game, mobile app, web app, SaaS, other) and status
-(idea, building, live, paused, archived). The dashboard shows your projects as cards with roadmap progress and store
-status, plus today's plan. Edit a project's details in its **Overview** tab, where you also turn the Stores and Ads
-tabs on or off and link its code repositories and website.
+One folder per project with a name, emoji, colour, type (mobile game, mobile app, web app, SaaS, content / channel,
+other) and status (idea, building, live, paused, archived). The dashboard shows your projects as cards with roadmap
+progress and store status, plus today's plan. Edit a project's details in its **Overview** tab, where you also turn
+the Stores, Ads and Studio tabs on or off and link its code repositories and website. A new project of the type
+*Content / channel* starts with Studio on.
 
 Put the cards in the order you like: drag a card to its new place, or use the grip handle at its top right. With the
 handle focused, the arrow keys move the card earlier or later and `Home` / `End` move it to the start or the end; a
@@ -75,18 +76,39 @@ AdMob publisher and app ids, a dashboard link and a notes page for ad units and 
 Quick-launch cards for consoles and dashboards (Play Console, App Store Connect, AdMob, Firebase, Stripe, Vercel and
 so on), grouped as you like. They open in a new tab; nothing is embedded.
 
+## Studio
+
+Content production for videos, podcasts, newsletters, posts or anything you make again and again. Set it up with a
+starter kit (Blank, Video channel, Writing), then:
+
+- **Productions:** a board with one column per stage of a format. Each production page shows the next step, every
+  stage with its checklist and note (**Start**, **Finish**, **Request approval**, **Approve**, **Send back for
+  changes**, **Skip**, **Reopen**), its text files, deliverables, external files (links to heavy media kept outside the
+  repo), links, the visual and character sets it uses, and an activity log.
+- **Instructions, Context, Playbooks, Templates:** Markdown docs for you and your AI assistant. Pin context docs with
+  **Always read** and order them under **Read first**.
+- **Lessons:** rules learned from feedback; accept or reject what the assistant proposes.
+- **Characters, Visuals:** reference sets with small images, palettes, fonts and a guide.
+- **Setup:** formats, stages, gates (**Needs approval**), checklists, starter files and deliverables; the switch that
+  lets the assistant edit instructions and pinned context; storage use; `studio.json` as text.
+
+The full guide is in [studio.md](studio.md).
+
 ## Publish
 
 See every unpublished change, write (or accept) a commit message, discard changes one by one, and publish. Open the
-panel with `Mod+Shift+U`. Details in [publishing.md](publishing.md).
+panel with `Mod+Shift+U`. Studio files are grouped under **Studio** with their section (for example *Studio ›
+Productions › ep-1 › script.md*) and open the matching Studio page. Details in [publishing.md](publishing.md).
 
 ## Live refresh
 
-In local mode the app notices changes made to the content folder by other tools (an editor, Claude Code, `git pull`)
-and refreshes within a few seconds. See [claude-code.md](claude-code.md).
+In local mode the app notices changes made to the content folder by other tools (an editor, Claude Code, an assistant
+connected over MCP, `git pull`) and refreshes within a few seconds. See [claude-code.md](claude-code.md).
 
 ## Settings
 
 Choose your content folder, connect GitHub (PWA mode), pick the theme (light, dark, system) and, in the desktop app,
-turn on Open at login. The language switch (English, Türkçe) is in the top bar. All settings are listed in
+turn on Open at login. In local mode, **Claude (MCP)** turns the built-in MCP server on, read-only or off, shows the
+connection snippets for Claude Code, Claude Desktop and HTTP, and regenerates the token; see [mcp.md](mcp.md). The
+language switch (English, Türkçe) is in the top bar. All settings are listed in
 [configuration.md](configuration.md#in-app-settings).

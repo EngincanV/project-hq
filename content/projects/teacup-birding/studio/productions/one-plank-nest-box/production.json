@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "title": "Build a nest box from one plank",
+  "format": "long",
+  "status": "paused",
+  "stage": "visual-plan",
+  "created": "2026-10-20",
+  "updated": "2026-11-02",
+  "due": "2027-02-19",
+  "summary": "Cut, build and hang a simple nest box with hand tools, and where to put it so birds actually use it.",
+  "visual": "field-notebook",
+  "characters": [
+    "crumb"
+  ],
+  "stages": {
+    "brief": {
+      "state": "done",
+      "checks": [
+        "Question written as one sentence",
+        "Viewer named (who is watching and what they already know)",
+        "Target length agreed",
+        "Footage we already have listed"
+      ]
+    },
+    "research": {
+      "state": "done",
+      "checks": [
+        "Every fact has a source",
+        "Seasonal claims say which region they apply to",
+        "Numbers checked against a second source",
+        "Open questions listed for Ida"
+      ]
+    },
+    "script": {
+      "state": "approved",
+      "checks": [
+        "Follows the style guide",
+        "The bird is on screen in the first five seconds",
+        "Every personal line confirmed by Ida",
+        "Reads aloud in the target length"
+      ],
+      "approvedAt": "2026-10-29T19:00:00.000Z"
+    },
+    "visual-plan": {
+      "state": "doing",
+      "checks": [
+        "A shot for every section of the script",
+        "Visual set chosen"
+      ],
+      "note": "Paused: the build is filmed in late January so the video is out before birds look for nest sites."
+    }
+  },
+  "links": [
+    {
+      "label": "Plank cutting plan (drawing)",
+      "url": "https://example.com/teacup-birding/drive/nest-box-cutting-plan"
+    }
+  ],
+  "log": [
+    {
+      "at": "2026-10-20T18:00:00.000Z",
+      "by": "user",
+      "text": "Started early so the script is ready long before filming."
+    },
+    {
+      "at": "2026-10-27T08:20:00.000Z",
+      "by": "agent",
+      "text": "Script ready for approval. Measurements checked against two building guides."
+    },
+    {
+      "at": "2026-10-29T19:00:00.000Z",
+      "by": "user",
+      "text": "Approved."
+    },
+    {
+      "at": "2026-11-02T10:00:00.000Z",
+      "by": "user",
+      "text": "Pausing until late January. The shot list is half done."
+    }
+  ]
+}

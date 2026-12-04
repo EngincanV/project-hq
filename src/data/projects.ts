@@ -183,8 +183,9 @@ export interface NewProjectInput {
   color?: string;
 }
 
-/** Optional tabs a new project starts with: stores for mobile types, ads for mobile games. */
+/** Optional tabs a new project starts with: stores for mobile types, ads for mobile games, Studio for content. */
 export function defaultModules(type: ProjectType): NonNullable<ProjectMeta['modules']> {
+  if (type === 'content') return { studio: true };
   const mobile = type === 'mobile-game' || type === 'mobile-app';
   return { stores: mobile, ads: type === 'mobile-game' };
 }

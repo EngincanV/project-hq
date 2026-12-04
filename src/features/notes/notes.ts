@@ -49,7 +49,7 @@ export function toNote(path: string, text: string): Note {
 }
 
 /** Sorts by title in the given locale (Turkish rules for `tr`: ç after c, ı before i…), then by file name. */
-export function sortNotes(notes: Note[], lang: string): Note[] {
+export function sortNotes<T extends Note>(notes: T[], lang: string): T[] {
   const collator = new Intl.Collator(lang, { sensitivity: 'base', numeric: true });
   return [...notes].sort((a, b) => collator.compare(a.title, b.title) || collator.compare(a.name, b.name));
 }
@@ -64,7 +64,7 @@ function fold(value: string, lang: string): string {
 }
 
 /** Notes whose title or text contain every word of `query`. */
-export function filterNotes(notes: Note[], query: string, lang: string): Note[] {
+export function filterNotes<T extends Note>(notes: T[], query: string, lang: string): T[] {
   const words = fold(query, lang).split(/\s+/).filter(Boolean);
   if (words.length === 0) return notes;
   return notes.filter((note) => {

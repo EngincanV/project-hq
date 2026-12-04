@@ -10,6 +10,9 @@ import { GitHubConnectionForm } from './GitHubConnectionForm';
 import { LocalRepoForm } from './LocalRepoForm';
 import { LocalRepoInfo } from './LocalRepoInfo';
 import type { LocalRepoServices } from './localRepoServices';
+import { McpSettings } from './McpSettings';
+import { mcpMessages } from './mcpMessages';
+import type { McpServices } from './mcpServices';
 import { settingsMessages } from './messages';
 import type { ConnectionServices } from './services';
 import styles from './SettingsPage.module.css';
@@ -19,16 +22,19 @@ interface SettingsPageProps {
   services?: ConnectionServices;
   /** Replaces the local server calls and the folder picker of the local repository form (tests). */
   localServices?: LocalRepoServices;
+  /** Replaces the MCP settings calls (tests). */
+  mcpServices?: McpServices;
   /** Replaces `window.hq` (tests). */
   desktop?: DesktopApi;
 }
 
 /**
- * `/settings`: storage connection (GitHub, or the local repository folder), desktop options in the desktop app,
- * and appearance. In github mode without settings, the first screen.
+ * `/settings`: storage connection (GitHub, or the local repository folder), the MCP server (local mode; a note in
+ * github mode), desktop options in the desktop app, and appearance. In github mode without settings, the first screen.
  */
-export function SettingsPage({ services, localServices, desktop = getDesktop() }: SettingsPageProps) {
+export function SettingsPage({ services, localServices, mcpServices, desktop = getDesktop() }: SettingsPageProps) {
   const t = useMessages(settingsMessages);
+  const tm = useMessages(mcpMessages);
   const { mode, needsSetup } = useStorageSetup();
   return (
     <div className={styles.page}>
@@ -50,6 +56,10 @@ export function SettingsPage({ services, localServices, desktop = getDesktop() }
           <LocalRepoForm services={localServices} />
         </Section>
       )}
+
+      <Section title={tm.title}>
+        {mode === 'local' ? <McpSettings services={mcpServices} /> : <p className={styles.note}>{tm.githubNote}</p>}
+      </Section>
 
       {desktop && (
         <Section title={t.desktopTitle}>

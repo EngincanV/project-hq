@@ -1,9 +1,10 @@
 // Pure helpers for the publish panel: friendly names for changed paths, grouping by project and the
 // generated commit message. No React, no storage — easy to unit test.
 import type { Change } from '../../storage';
+import { classifyStudioPath } from '../studio/model';
 import type { PublishMessages } from './messages';
 
-export type Section = 'details' | 'roadmap' | 'notes' | 'stores' | 'ads' | 'images' | 'plan' | 'other';
+export type Section = 'details' | 'roadmap' | 'notes' | 'stores' | 'ads' | 'studio' | 'images' | 'plan' | 'other';
 
 /** Where a changed path lives: its project (null outside projects/), section and the rest of the path. */
 export interface PathInfo {
@@ -28,23 +29,78 @@ export function describePath(path: string): PathInfo {
   const top = rest[0];
   if (rest.length === 1 && top === 'project.json') return { slug, section: 'details', file };
   if (rest.length === 1 && top === 'roadmap.md') return { slug, section: 'roadmap', file };
+  if (top === 'studio' && rest.length > 1) return { slug, section: 'studio', file: sectionFile(rest) };
   if (top === 'assets' || IMAGE_EXT.test(file)) return { slug, section: 'images', file: sectionFile(rest) };
   if (top === 'notes' || top === 'stores' || top === 'ads') return { slug, section: top, file: sectionFile(rest) };
   return { slug, section: 'other', file };
 }
 
 /**
- * The in-app page that edits `path` as plain Markdown (notes, store and ad notes), or undefined when the app shows
- * the file in another form (roadmap board, planner, project details) or not at all.
+ * The in-app page that edits `path` as plain Markdown (notes, store and ad notes), or the Studio page that holds a
+ * studio file; undefined when the app shows the file in another form (roadmap board, planner, project details) or
+ * not at all.
  */
 export function editorRoute(path: string): string | undefined {
   const info = describePath(path);
+  if (info.slug && info.section === 'studio') return studioRoute(path, info.slug);
   if (!info.slug || !path.endsWith('.md')) return undefined;
   const base = `/p/${encodeURIComponent(info.slug)}`;
   if (info.section === 'notes' && !info.file.includes('/')) return `${base}/notes/${encodeURIComponent(info.file.replace(/\.md$/, ''))}`;
   if (info.section === 'stores' && (info.file === 'android.md' || info.file === 'ios.md')) return `${base}/stores`;
   if (info.section === 'ads' && info.file === 'admob.md') return `${base}/ads`;
   return undefined;
+}
+
+const STUDIO_ITEM_ROUTES = { context: 'context', playbook: 'playbooks', template: 'templates' } as const;
+const STUDIO_SET_ROUTES = { character: 'characters', visual: 'visuals', production: 'productions' } as const;
+
+/** The Studio page of a studio file: its doc, set or production, the lessons, or setup for studio.json. */
+function studioRoute(path: string, slug: string): string | undefined {
+  const studio = classifyStudioPath(path);
+  if (!studio) return undefined;
+  const base = `/p/${encodeURIComponent(slug)}/studio`;
+  switch (studio.kind) {
+    case 'config':
+      return `${base}/setup`;
+    case 'instructions':
+      return `${base}/instructions`;
+    case 'lessons':
+      return `${base}/lessons`;
+    case 'context':
+    case 'playbook':
+    case 'template': {
+      const section = STUDIO_ITEM_ROUTES[studio.kind];
+      return studio.name ? `${base}/${section}/${encodeURIComponent(studio.name)}` : `${base}/${section}`;
+    }
+    case 'character':
+    case 'visual':
+    case 'production': {
+      if (!studio.id) return undefined;
+      if (studio.kind === 'production') return `${base}/productions/${encodeURIComponent(studio.id)}`;
+      return `${base}/${STUDIO_SET_ROUTES[studio.kind]}/${encodeURIComponent(studio.id)}`;
+    }
+    default:
+      return undefined;
+  }
+}
+
+/** "Studio › Context › audience.md", "Studio › Productions › ep-1 › script.md". */
+function studioCrumbs(info: PathInfo, t: PublishMessages): string[] {
+  const studio = info.slug ? classifyStudioPath(`projects/${info.slug}/studio/${info.file}`) : null;
+  if (!studio || studio.kind === 'other') return [t.sections.studio, info.file];
+  const kind = t.studioKinds[studio.kind];
+  switch (studio.kind) {
+    case 'config':
+    case 'instructions':
+    case 'lessons':
+      return [t.sections.studio, kind];
+    case 'context':
+    case 'playbook':
+    case 'template':
+      return [t.sections.studio, kind, info.file.split('/').slice(1).join('/')];
+    default:
+      return [t.sections.studio, kind, studio.id ?? '', studio.file ?? ''].filter(Boolean);
+  }
 }
 
 function sectionFile(rest: string[]): string {
@@ -67,6 +123,7 @@ function planFileName(file: string, t: PublishMessages): string {
 export function sectionCrumbs(info: PathInfo, t: PublishMessages): string[] {
   if (info.section === 'plan') return [planFileName(info.file, t)];
   if (info.slug === null || info.section === 'other') return [info.file];
+  if (info.section === 'studio') return studioCrumbs(info, t);
   return [t.sections[info.section], info.file];
 }
 
@@ -115,7 +172,7 @@ export function groupChanges(changes: Change[], names: ReadonlyMap<string, strin
   );
 }
 
-const SECTION_ORDER: Section[] = ['notes', 'roadmap', 'stores', 'ads', 'images', 'details', 'plan', 'other'];
+const SECTION_ORDER: Section[] = ['notes', 'roadmap', 'stores', 'ads', 'studio', 'images', 'details', 'plan', 'other'];
 
 /** "2 notes, roadmap" for one group. */
 function summarizeGroup(items: ChangeItem[], t: PublishMessages): string {
@@ -130,6 +187,8 @@ function summarizeGroup(items: ChangeItem[], t: PublishMessages): string {
           return s.notes(n);
         case 'images':
           return s.images(n);
+        case 'studio':
+          return s.studio(n);
         case 'other':
         case 'plan':
           return s.other(n);

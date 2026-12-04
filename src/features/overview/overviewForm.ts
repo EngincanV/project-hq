@@ -23,6 +23,7 @@ export interface OverviewForm {
   repos: RepoRow[];
   stores: boolean;
   ads: boolean;
+  studio: boolean;
 }
 
 export type FormErrorKey = 'nameRequired' | 'orderInvalid' | 'invalidUrl' | 'repoLabelRequired';
@@ -47,6 +48,7 @@ export function toForm(meta: ProjectMeta): OverviewForm {
     repos: (meta.repos ?? []).map((r, i) => ({ key: i, label: r.label ?? '', url: r.url ?? '', original: r })),
     stores: Boolean(meta.modules?.stores),
     ads: Boolean(meta.modules?.ads),
+    studio: Boolean(meta.modules?.studio),
   };
 }
 
@@ -89,6 +91,12 @@ export function applyForm(meta: ProjectMeta, form: OverviewForm): ProjectMeta {
     order: form.order.trim() ? Number.parseInt(form.order.trim(), 10) : undefined,
     web: webUrl || otherWebKeys ? { ...meta.web, url: webUrl } : undefined,
     repos: repos.length > 0 ? repos : undefined,
-    modules: { ...meta.modules, stores: form.stores, ads: form.ads },
+    modules: {
+      ...meta.modules,
+      stores: form.stores,
+      ads: form.ads,
+      // Added only once it was turned on, so projects that never had Studio keep their modules as they were.
+      ...(form.studio || meta.modules?.studio !== undefined ? { studio: form.studio } : {}),
+    },
   };
 }
