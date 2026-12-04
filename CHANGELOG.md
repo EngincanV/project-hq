@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-05
+
 ### Added
 
 - **Studio**, a new project tab for content you make again and again (videos, podcasts, newsletters, posts). Define
@@ -157,7 +159,8 @@ First public release.
 - Hardened the local publish flow against clickjacking, symlinks and git option injection.
 - Ignore environment files, keys and credentials in git.
 
-[Unreleased]: https://github.com/EngincanV/project-hq/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/EngincanV/project-hq/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/EngincanV/project-hq/releases/tag/v0.5.0
 [0.4.0]: https://github.com/EngincanV/project-hq/releases/tag/v0.4.0
 [0.3.0]: https://github.com/EngincanV/project-hq/releases/tag/v0.3.0
 [0.2.0]: https://github.com/EngincanV/project-hq/releases/tag/v0.2.0
