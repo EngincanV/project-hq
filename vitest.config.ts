@@ -15,6 +15,10 @@ export default defineConfig({
           environment: 'jsdom',
           include: ['src/**/*.test.{ts,tsx}'],
           setupFiles: ['src/test/setup.ts'],
+          // Above the 5 s findBy*/waitFor timeout set in src/test/setup.ts, so a UI that never appears fails with
+          // Testing Library's message (what was looked for, the DOM) instead of a bare test timeout. The longest
+          // app tests (Studio flows) take about 3 s on a saturated machine.
+          testTimeout: 15_000,
         },
       },
       {

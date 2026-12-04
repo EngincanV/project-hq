@@ -72,10 +72,12 @@ describe('findSecrets, fix round (D11 / L-3)', () => {
 
   it('stays linear on hostile input', () => {
     const inputs = ['sk-' + 'a-'.repeat(200000) + '!', 'a://' + 'b:'.repeat(200000), 'Bearer ' + 'a'.repeat(500000), 'eyJ' + 'a'.repeat(300000) + '.', '\\u'.repeat(200000)];
+    // Wall-clock budget: linear takes tens of ms per input (up to ~270 ms on a saturated machine); a quadratic or
+    // backtracking pattern on 200k-500k characters takes minutes. 2 s keeps that signal without flaking on busy CI.
     for (const text of inputs) {
       const t = performance.now();
       findSecrets(text);
-      expect(performance.now() - t).toBeLessThan(500);
+      expect(performance.now() - t).toBeLessThan(2_000);
     }
   });
 });
