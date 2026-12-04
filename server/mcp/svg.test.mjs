@@ -55,11 +55,14 @@ describe('svgProblems', () => {
       `<svg ${NS}><style>` + '\\'.repeat(500000) + '</style></svg>',
       '&#'.repeat(300000),
     ];
+    // Wall-clock budget: a linear scan takes well under 100 ms per input on an idle machine (about 300 ms on a
+    // saturated one), while a quadratic or backtracking pattern on ~300k characters takes minutes. 2 s keeps that
+    // signal without flaking on a busy CI runner.
     for (const s of inputs) {
       const t = performance.now();
       svgProblems(s);
       looksLikeSvg(s);
-      expect(performance.now() - t).toBeLessThan(500);
+      expect(performance.now() - t).toBeLessThan(2_000);
     }
   });
 });
@@ -68,7 +71,9 @@ describe('sniffImage (M-2)', () => {
   it('answers the reviewer payload "<!---->" x 585 + "x" in milliseconds and still sniffs SVG', () => {
     const t = performance.now();
     expect(sniffImage(Buffer.from('<!---->'.repeat(585) + 'x'))).toBeNull();
-    expect(performance.now() - t).toBeLessThan(50);
+    // The old regex backtracked exponentially here (it did not finish); the linear scan needs about 1 ms. 500 ms
+    // still catches that regression and leaves room for a GC pause or a saturated CI runner.
+    expect(performance.now() - t).toBeLessThan(500);
     expect(sniffImage(Buffer.from('﻿ <?xml version="1.0"?><!-- a --><!DOCTYPE svg><svg viewBox="0 0 1 1"/>'))).toBe('svg');
     expect(sniffImage(Buffer.from('<svgx/>'))).toBeNull();
   });

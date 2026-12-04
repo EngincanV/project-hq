@@ -49,7 +49,9 @@ describe('MarkdownDoc', () => {
     const view = await getView(container);
     expect(view.state.doc.toString()).toBe('Hello');
     type(view, ' world');
-    await waitFor(() => expect(screen.getByText('Saved')).toBeInTheDocument(), { timeout: 2000 });
+    // The autosave waits 600 ms of quiet before writing; the global 5 s async timeout (src/test/setup.ts) covers that
+    // with room for a slow runner, so no tighter per-call timeout here.
+    await waitFor(() => expect(screen.getByText('Saved')).toBeInTheDocument());
     expect(await storage.readText(PATH)).toBe('Hello world');
   });
 

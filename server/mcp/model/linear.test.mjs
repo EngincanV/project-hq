@@ -68,6 +68,8 @@ describe('hostile file content stays fast', () => {
     splitMilestone('t' + ' '.repeat(300000), new Set(['a']));
     noteTitle('# a' + ' #'.repeat(150000) + 'x', 'n');
     noteSnippet('# t\n' + '[!'.repeat(150000));
-    expect(performance.now() - t).toBeLessThan(1000);
+    // Wall-clock budget for all of the above: linear takes ~30 ms idle (~300 ms on a saturated machine); quadratic on
+    // 150k-300k characters takes minutes. 3 s keeps that signal without flaking on a busy CI runner.
+    expect(performance.now() - t).toBeLessThan(3_000);
   });
 });

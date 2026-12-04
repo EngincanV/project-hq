@@ -157,7 +157,9 @@ describe('docTitle and trimTrailingNewlines (linear, D9 audit)', () => {
     const t = performance.now();
     docTitle('# a' + ' #'.repeat(200000) + 'x', 'fb');
     trimTrailingNewlines('\n'.repeat(200000) + 'x');
-    expect(performance.now() - t).toBeLessThan(200);
+    // Wall-clock budget: linear takes ~1 ms; the old regex is quadratic on 200k repetitions (minutes). 2 s keeps
+    // that signal without flaking on a busy CI runner.
+    expect(performance.now() - t).toBeLessThan(2_000);
     expect(trimTrailingNewlines('a\n\n')).toBe('a');
     expect(trimTrailingNewlines('a\nb')).toBe('a\nb');
   });
